@@ -101,6 +101,7 @@ export default function EventsPage() {
       </p>
 
       <EventGrid
+        groupByMonth
         events={events}
         loading={loading}
         error={error}

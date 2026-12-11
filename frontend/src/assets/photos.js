@@ -56,4 +56,11 @@ export const SAMPLE_EVENT_PHOTOS = {
   'PUN-HALFMARA': 'photo-1452626038306-9aae5e071dd3',
   'NGP-NATAK-07': 'photo-1579539760267-b2e78d9d735e',
   'NGP-QUIZ-NIGHT': 'photo-1594122230689-45899d9e6f69',
+  'PUN-FOUNDERS-AM': 'photo-1775163560631-6ff15eb2fa1f', // people mingling at an indoor event, warm light
+  'NGP-CITY-DERBY': 'photo-1762013315117-1c8005ad2b41', // football match in a packed stadium at night
+  'MUM-FOLK-RAJ': 'photo-1782407439539-b86498ab28c4', // man in an orange turban playing a stringed instrument
+  'MUM-RAGA-AM': 'photo-1646765495885-8a61595cb9cf', // musician playing at a microphone
+  'MUM-TUGHLAQ': 'photo-1741681001273-db60e15e623d', // actors in a dramatic scene on stage
+  'NGP-WIT-PANEL': 'photo-1772690445981-78b22eacda4b', // panel discussion with an audience
+  'NGP-KUSHTI': 'photo-1771238113598-c4b3ffd37e4c', // two wrestlers grappling in a dirt ring
 };

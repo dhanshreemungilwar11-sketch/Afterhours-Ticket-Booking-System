@@ -57,7 +57,17 @@ describe('Event discovery', () => {
     await signIn();
     renderApp('/events?maxPrice=500');
     expect(await screen.findByText(/match your filters/, {}, { timeout: 2000 })).toBeInTheDocument();
-    for (const title of cardTitles()) expect(['Vidarbha T20 League Final', 'Mumbai Design Week Talks', 'Ek Sham Natak Ke Naam']).toContain(title);
+    const underFiveHundred = [
+      "Founders' Breakfast, Pune",
+      'Nagpur City Derby',
+      'Vidarbha T20 League Final',
+      'Sunday Morning Ragas',
+      'Mumbai Design Week Talks',
+      'Women in Tech, Nagpur',
+      'Ek Sham Natak Ke Naam',
+      'Kushti Dangal at the Akhada',
+    ];
+    expect([...cardTitles()].sort()).toEqual([...underFiveHundred].sort());
   });
 
   it('shows an inline error for a min price above the max price', async () => {
