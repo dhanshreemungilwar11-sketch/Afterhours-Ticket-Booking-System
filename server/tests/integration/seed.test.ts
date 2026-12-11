@@ -47,6 +47,14 @@ describe('database seed (admin bootstrap)', () => {
     expect(await countRows('events')).toBe(created);
   });
 
+  it('adds the same fifteen sample events as the browser demo, across all four categories', async () => {
+    await seedDatabase({ admin, sampleEvents: true });
+    expect(await countRows('events')).toBe(15);
+    for (const category of ['concert', 'conference', 'sports', 'theatre']) {
+      expect(await countRows('events', `category = '${category}'`)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('gives every sample event its own https photo and a description', async () => {
     await seedDatabase({ admin, sampleEvents: true });
     expect(await countRows('events', "image_url LIKE 'https://images.unsplash.com/%'")).toBe(await countRows('events'));
