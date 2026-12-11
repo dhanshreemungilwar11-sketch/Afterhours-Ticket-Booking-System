@@ -34,7 +34,7 @@ including the `{ success, message, data }` envelope, which `httpClient.js` unwra
 ## Tests
 
 ```bash
-npm test                  # 87 tests (Vitest + React Testing Library)
+npm test                  # 135 tests (Vitest + React Testing Library)
 npm run test:coverage     # coverage report in coverage/
 ```
 

@@ -9,7 +9,7 @@ tickets and cancel them before the event starts. Administrators create, edit and
 |---|---|
 | Frontend | React 19, Vite, Tailwind CSS 4, React Router, Axios |
 | Backend | Node.js, Express 5, **TypeScript** (strict), MySQL 8 (mysql2), JWT, bcrypt, express-validator |
-| Tests | Backend: Jest + ts-jest + Supertest on real MySQL (195 tests). Frontend: Vitest + React Testing Library (87 tests) |
+| Tests | Backend: Jest + ts-jest + Supertest on real MySQL (222 tests). Frontend: Vitest + React Testing Library (135 tests) |
 
 ---
 
@@ -99,7 +99,8 @@ afterhours/
 │   └── src/ components, pages, hooks, services (+ mock), context, routes, utils, __tests__
 ├── server/              Express API (TypeScript) → server/README.md
 │   ├── src/ config, routes, validators, middleware, controllers, services, repositories, utils, types
-│   ├── database/ schema.sql, setup.sql, init.ts, seed.ts
+│   ├── migrations/ 001_initial_schema.sql, 002_event_media.ts (run in order, recorded)
+│   ├── database/ migrate.ts, init.ts, seed.ts, setup.sql
 │   └── tests/ unit, auth, events, bookings, integration, helpers
 ├── docs/
 │   ├── API_CONTRACT.md            every endpoint, request, response and error
@@ -131,7 +132,10 @@ events (id, event_code UNIQUE, name, venue, category ENUM, event_date (UTC),
 - Foreign keys use `ON DELETE RESTRICT`; events are soft-deleted (`deleted_at`) so booking history is never orphaned.
 - Indexes: event date, category + date, price, name, venue; bookings by user + date and by event + status.
 
-Full DDL: [server/database/schema.sql](server/database/schema.sql).
+Full DDL: [server/migrations/](server/migrations/). Each numbered migration runs once and is recorded in a
+`schema_migrations` table; `npm run db:migrate` applies whatever is pending and is safe to repeat.
+
+Roles are `customer` and `admin` (the assessment's "user" is called `customer` throughout, from the database to the UI).
 
 ## 6. Setup and running
 
@@ -149,7 +153,7 @@ mysql -u root -p < server/database/setup.sql
 
 This creates `afterhours`, `afterhours_test` and a user `afterhours_user` limited to those two databases.
 If you created the databases and user yourself, make sure the user can `CREATE`, `DROP`, `ALTER`, `INDEX` and
-`REFERENCES` on both, because `db:init` and the test setup create the tables.
+`REFERENCES` on both, because `db:migrate` and the test setup create the tables.
 
 The two databases never mix: tests only run against a name ending in `_test`, and the app refuses to start in
 development or production with one.
@@ -161,8 +165,8 @@ cd server
 npm install
 cp .env.example .env               # DB_PASSWORD, JWT_SECRET, ADMIN_NAME/EMAIL/PASSWORD
 cp .env.test.example .env.test     # DB_PASSWORD (DB_NAME must end in _test)
-npm run db:init
-npm run db:seed -- --sample-events # first admin + 8 sample events
+npm run db:migrate                 # creates or updates the tables (safe to repeat)
+npm run db:seed -- --sample-events # first admin + 15 sample events
 npm run dev                        # http://localhost:4000/api/health (TypeScript via tsx)
 # production: npm run build && npm start   (compiles to dist/)
 ```
@@ -238,17 +242,20 @@ The backend was built test-first: for each feature the failing tests were commit
 then the implementation (`feat: ... (green)`), then any refactor. The git history shows each step.
 
 ```bash
-cd server && npm test            # 195 tests on the afterhours_test database
+cd server && npm test            # 222 tests on the afterhours_test database
 cd server && npm run typecheck   # strict TypeScript, no emit
 cd server && npm run test:coverage
-cd frontend && npm test          # 87 tests
+cd frontend && npm test          # 135 tests
 cd frontend && npm run test:coverage
 ```
 
 | Suite | Tests | Statements | Branches | Lines |
 |---|---|---|---|---|
-| Backend | 195 passed, 0 failed | 96.33% | 78.81% | 98.00% |
-| Frontend | 87 passed, 0 failed | 83.10% | 76.31% | 86.64% |
+| Backend | 222 passed, 0 failed | 96.36% | 79.86% | 98.02% |
+| Frontend | 135 passed, 0 failed | 62.27% | 66.61% | 63.33% |
+
+Frontend coverage is lower because the 3D landing hero draws with WebGL, which the test environment can't run;
+its maths and controls are unit-tested and the drawing was checked in a real browser (details in the test report).
 
 Highlights: a contract test checks that every API call in the frontend has a matching backend route;
 10 parallel bookings for 5 seats → exactly 5 succeed; a forced failure mid-booking leaves no booking
@@ -259,11 +266,19 @@ Full results, per-file breakdown and the end-to-end check: **[docs/TEST_REPORT.m
 
 ## 11. Deployment
 
-> Not deployed yet. These are the steps; the live URLs will be added here once they are tested.
+> **Status:** the frontend is published as a **demo** (Netlify, built with `VITE_API_MODE=mock`): it runs on sample
+> data kept in the browser and says so on every page. The backend has **not** been deployed; it runs locally
+> against MySQL, where all the tests and the end-to-end check were run. A deployed backend needs a cloud-hosted
+> MySQL database, because a hosting provider can't reach the MySQL on a laptop.
+
+**Demo frontend only (no backend):** `cd frontend && npm run build`, then upload the `dist` folder (Netlify Drop or
+Vercel). `_redirects` / `vercel.json` make links like `/events/3` work on refresh.
+
+**Full deployment:**
 
 1. **Database:** create a MySQL 8 database on a hosted provider (for example Aiven, Railway or TiDB Cloud).
-   Run `server/database/schema.sql` against it, or set the server's `.env` to point at it and run `npm run db:init`
-   and `npm run db:seed` from your machine. Set `DB_SSL=true` if the provider requires TLS.
+   Point the server's `.env` at it and run `npm run db:migrate` and `npm run db:seed` from your machine.
+   Set `DB_SSL=true` if the provider requires TLS.
 2. **Backend** (for example Render, as a Node web service): root directory `server`, build
    `npm ci && npm run build`, start `npm start`. Environment: `NODE_ENV=production`, `DB_*`, a long `JWT_SECRET`, `JWT_EXPIRES_IN`, and
    `CLIENT_URL` set to the frontend's URL. Check `GET /api/health`.
@@ -283,7 +298,9 @@ Full results, per-file breakdown and the end-to-end check: **[docs/TEST_REPORT.m
 | `GET /events/:id` and `includePast` added to the assessment's endpoint list | The details page needs one event; the admin overview needs past events |
 | Booking references like `AH-7F3K2Q` | Customers need something readable; ids alone aren't |
 | Search dates sent as the user's local day | "Events on the 20th" should mean the 20th where the user is |
-| Generated poster art instead of photos | The Event model has no image field; stock photos would be fake data |
+| Optional photo and description on events | Cards and the event page are photo-led; the fields are optional, https-only and validated, and sample events use free Unsplash photos |
+| Numbered migrations recorded in `schema_migrations` | Repeatable, safe to re-run, and an existing database is adopted without losing data |
+| Demo mode labelled on every page | The public demo uses sample data; nobody should mistake it for the real backend |
 | Token in localStorage, short-lived, logout on expiry | Simple and survives refresh; the trade-off (XSS exposure) is noted in `tokenStorage.js` |
 
 The planning behind these: [docs/BACKEND_INTEGRATION_PLAN.md](docs/BACKEND_INTEGRATION_PLAN.md).

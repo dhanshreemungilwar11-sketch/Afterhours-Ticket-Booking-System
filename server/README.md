@@ -29,8 +29,8 @@ cd server
 npm install
 cp .env.example .env              # fill in DB_PASSWORD, JWT_SECRET, ADMIN_* (see comments in the file)
 cp .env.test.example .env.test    # same DB_PASSWORD
-npm run db:init                   # create the tables
-npm run db:seed -- --sample-events   # create the admin from ADMIN_* and 8 sample events
+npm run db:migrate                # create or update the tables (safe to repeat)
+npm run db:seed -- --sample-events   # create the admin from ADMIN_* and 15 sample events
 npm run dev                       # http://localhost:4000/api/health
 ```
 
@@ -39,8 +39,12 @@ MySQL's default login method, `caching_sha2_password`, needs the server's RSA ke
 `mysql2` driver won't fetch it unless allowed. Without it you'd see *"needs the server's RSA public key"* after
 restarting MySQL or your PC. For a hosted database, set `DB_SSL=true` (verified TLS) instead and leave this off.
 
-**Existing databases are upgraded, not rebuilt.** `npm run db:init` creates missing tables and then adds columns
-introduced later (`database/upgrades.ts`), so your data stays.
+**Migrations.** The schema is a series of numbered files in `migrations/` (`001_initial_schema.sql`,
+`002_event_media.ts`). `npm run db:migrate` runs the ones not yet applied, in order, and records each in a
+`schema_migrations` table, so running it again does nothing. The first two are written to be safe on a database
+created by the earlier setup script, so an existing database is adopted with its data kept. To add a change, add the
+next numbered file (`003_….sql`, or `.ts` exporting `up(connection)`); never edit one that has already run.
+`npm run db:init` still works and does the same thing.
 
 Generate a JWT secret with:
 
@@ -56,7 +60,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 | `npm run build` | Compile `src/` to `dist/` |
 | `npm start` | Run the compiled API from `dist/` |
 | `npm run typecheck` | Strict type-check of source, scripts and tests, no output |
-| `npm run db:init` | Create missing tables (`-- --reset` drops and recreates them; refused in production) |
+| `npm run db:migrate` | Apply pending migrations (`-- --reset` drops every table and starts again; refused in production). `db:init` is the same command |
 | `npm run db:seed` | Create the first admin from `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` (`-- --sample-events` adds demo events) |
 | `npm test` | Run all tests against `afterhours_test` |
 | `npm run test:coverage` | Tests + coverage report in `coverage/` |
@@ -85,7 +89,7 @@ interface for its table and maps rows to those types, so snake_case never leaks 
 
 ## The database
 
-`database/schema.sql`. Three tables:
+Defined by `migrations/`. Three tables (plus `schema_migrations`):
 
 - **users**: unique email, bcrypt `password_hash`, `role` ENUM (`customer` default, `admin`).
 - **events**: unique `event_code`, `category` ENUM, `event_date` (UTC), `ticket_price` DECIMAL(10,2) ≥ 0,
