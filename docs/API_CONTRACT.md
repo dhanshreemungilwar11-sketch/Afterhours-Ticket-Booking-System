@@ -61,7 +61,9 @@ to the user. No stack traces, SQL or configuration are ever returned.
   "dateTime": "2026-12-14T15:30:00.000Z", // start time, UTC
   "ticketPrice": 799,                    // rupees, up to 2 decimals
   "totalSeats": 140,                     // capacity
-  "seatsAvailable": 137
+  "seatsAvailable": 137,
+  "imageUrl": "https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?auto=format&fit=crop&w=1600&q=80", // or null
+  "description": "Saxophones, a double bass and the lake at midnight..."                                         // or null
 }
 
 // Booking
@@ -80,8 +82,15 @@ to the user. No stack traces, SQL or configuration are ever returned.
 
 ### Pagination
 
-List endpoints accept `page` (≥ 1, default 1) and `limit` (1–100, default 50). Results are sorted by start time,
-soonest first, then by id.
+List endpoints accept `page` (≥ 1, default 1) and `limit` (1–100, default 50), and `sort`:
+
+| `sort` | Order |
+|---|---|
+| `date` (default) | soonest first |
+| `price_asc` | cheapest first, ties soonest first |
+| `price_desc` | most expensive first, ties soonest first |
+
+Any other `sort` value is a `422`. Every order ends with the id, so pages never overlap.
 
 ---
 
@@ -146,7 +155,7 @@ Upcoming events (start time in the future), soonest first. Deleted events are ne
 
 | Query | |
 |---|---|
-| `page`, `limit` | see Pagination |
+| `page`, `limit`, `sort` | see Pagination |
 | `includePast=true` | **admin only**: include events that have started (`403` for customers) |
 
 `200` with `data: Event[]` and `meta`.
@@ -163,7 +172,7 @@ Upcoming events matching **all** the filters given. Every filter is optional; wi
 | `from` | starts at or after. `YYYY-MM-DD` = start of that UTC day; or a full ISO date-time |
 | `to` | starts at or before. `YYYY-MM-DD` = end of that UTC day; or a full ISO date-time |
 | `minPrice`, `maxPrice` | ticket price between, inclusive (numbers ≥ 0) |
-| `page`, `limit` | see Pagination |
+| `page`, `limit`, `sort` | see Pagination |
 
 The frontend sends `from` / `to` as ISO date-times for the start and end of the picked day **in the user's own
 time zone**, so "events on the 20th" means the 20th where the user is.
@@ -171,7 +180,7 @@ time zone**, so "events on the 20th" means the 20th where the user is.
 | Status | Meaning |
 |---|---|
 | 200 | `data: Event[]` (possibly empty) and `meta` |
-| 422 | unknown category, invalid date, `from` after `to`, negative or non-numeric price, `minPrice` > `maxPrice`, bad `page` / `limit` |
+| 422 | unknown category, invalid date, `from` after `to`, negative or non-numeric price, `minPrice` > `maxPrice`, bad `page` / `limit` / `sort` |
 
 ### `GET /api/events/:id`
 
@@ -188,7 +197,9 @@ One event, including one that has already started (the details page shows "booki
   "category": "concert",
   "dateTime": "2027-02-20T12:30:00.000Z",
   "ticketPrice": 1299,
-  "seatsAvailable": 500
+  "seatsAvailable": 500,
+  "imageUrl": "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1600",
+  "description": "Three stages, one night."
 }
 ```
 
@@ -201,6 +212,8 @@ One event, including one that has already started (the details page shows "booki
 | dateTime | ISO date-time in the future |
 | ticketPrice | a JSON **number**, 0 or more, at most 2 decimals (`"500"` as text is rejected) |
 | seatsAvailable | a JSON whole number from 1 to 100,000. Sets both total and available seats. |
+| imageUrl | optional. A full `https://` URL, at most 500 characters. Missing, `null` or `""` means no photo. |
+| description | optional. Text, at most 2,000 characters, trimmed. Missing, `null` or blank means no description. |
 
 Any other field (`id`, `totalSeats`, `deletedAt`, ...) is ignored.
 
@@ -212,7 +225,7 @@ Any other field (`id`, `totalSeats`, `deletedAt`, ...) is ignored.
 
 ### `PUT /api/events/:id` (admin)
 
-Same body as create, **without seats**. Sending `seatsAvailable`, `totalSeats` or `availableSeats` is a `422`:
+Same body as create, **without seats**. It replaces the details: leaving out `imageUrl` or `description` clears it. Sending `seatsAvailable`, `totalSeats` or `availableSeats` is a `422`:
 seats only change through [add-seats](#post-apieventsidadd-seats-admin), so total and available seats always stay
 consistent with existing bookings. Bookings keep the price they were booked at.
 

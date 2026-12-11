@@ -177,6 +177,9 @@ npm run dev                        # http://localhost:5173
 ```
 
 In development, Vite proxies `/api` to `http://localhost:4000`, so no CORS setup is needed locally.
+
+If the API logs *"needs the server's RSA public key"*, make sure `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` is in
+`server/.env` and `server/.env.test` (see [server/README.md](server/README.md)).
 Log in with the admin from your `.env`, or register a customer account.
 
 ## 7. API documentation

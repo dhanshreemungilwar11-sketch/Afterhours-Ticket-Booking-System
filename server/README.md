@@ -34,6 +34,14 @@ npm run db:seed -- --sample-events   # create the admin from ADMIN_* and 8 sampl
 npm run dev                       # http://localhost:4000/api/health
 ```
 
+**`DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true`** (already in the templates) is needed for a local MySQL 8 without TLS.
+MySQL's default login method, `caching_sha2_password`, needs the server's RSA key after every MySQL restart, and the
+`mysql2` driver won't fetch it unless allowed. Without it you'd see *"needs the server's RSA public key"* after
+restarting MySQL or your PC. For a hosted database, set `DB_SSL=true` (verified TLS) instead and leave this off.
+
+**Existing databases are upgraded, not rebuilt.** `npm run db:init` creates missing tables and then adds columns
+introduced later (`database/upgrades.ts`), so your data stays.
+
 Generate a JWT secret with:
 
 ```bash

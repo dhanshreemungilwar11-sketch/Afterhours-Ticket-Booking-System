@@ -181,3 +181,14 @@ Two ways forward:
   in the browser and screenshots show real images; or
 - photos are chosen without loading them here and checked on the developer's machine. The category fallback
   still applies if one fails.
+
+## 9. Progress
+
+| Phase | Status |
+|---|---|
+| 1 Inspection and plan | Done |
+| 2 Design system, navigation, API additions | Done: palette, type, motion, shared components, navbar, footer, page transitions; API `imageUrl`, `description`, `sort` (red → green), seed photos |
+| 3 Landing and discovery | Next |
+
+Photos: chosen from Unsplash's search pages (free photos only, Unsplash+ excluded) via the web-fetch tool, since the
+build workspace can't load `images.unsplash.com` directly. They are not yet seen rendered in this workspace.
