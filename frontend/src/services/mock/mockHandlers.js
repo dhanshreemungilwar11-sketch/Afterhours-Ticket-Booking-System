@@ -71,6 +71,33 @@ function bookingView(booking) {
 }
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
+const SORTS = ['date', 'price_asc', 'price_desc'];
+
+/** Same rules as the API: optional https URL (max 500) and optional description (max 2,000). Blank means null. */
+function cleanMedia(body) {
+  const { imageUrl, description } = body ?? {};
+  let url = null;
+  if (imageUrl) {
+    if (typeof imageUrl !== 'string') fail(422, 'VALIDATION_ERROR', 'Image URL must be text.');
+    url = imageUrl.trim();
+    if (url.length > 500) fail(422, 'VALIDATION_ERROR', 'Image URL must be at most 500 characters.');
+    let parsed = null;
+    try {
+      parsed = new URL(url);
+    } catch {
+      parsed = null;
+    }
+    if (!parsed || parsed.protocol !== 'https:') fail(422, 'VALIDATION_ERROR', 'Image URL must be a full https:// link.');
+  }
+  let text = null;
+  if (description) {
+    if (typeof description !== 'string') fail(422, 'VALIDATION_ERROR', 'Description must be text.');
+    text = description.trim();
+    if (text.length > 2000) fail(422, 'VALIDATION_ERROR', 'Description must be at most 2,000 characters.');
+    if (text === '') text = null;
+  }
+  return { imageUrl: url, description: text };
+}
 
 function validateEventBody(body, { isEdit }) {
   const { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable } = body ?? {};
@@ -99,13 +126,22 @@ function sortByDate(events) {
   return [...events].sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
 }
 
+/** date (default), price_asc or price_desc; ties always fall back to date, as in the API. */
+function sortEvents(events, sort = 'date') {
+  if (!SORTS.includes(sort)) fail(422, 'VALIDATION_ERROR', `sort must be one of: ${SORTS.join(', ')}.`);
+  const byDate = sortByDate(events);
+  if (sort === 'date') return byDate;
+  const direction = sort === 'price_asc' ? 1 : -1;
+  return [...byDate].sort((a, b) => direction * (a.ticketPrice - b.ticketPrice));
+}
+
 /** Same pagination as the real API: page / limit (default 50, max 100) with meta. */
 function paginate(events, params = {}) {
   const page = params.page === undefined ? 1 : Number(params.page);
   const limit = params.limit === undefined ? 50 : Number(params.limit);
   if (!Number.isInteger(page) || page < 1) fail(422, 'VALIDATION_ERROR', 'page must be a whole number of 1 or more.');
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) fail(422, 'VALIDATION_ERROR', 'limit must be a whole number from 1 to 100.');
-  const sorted = sortByDate(events);
+  const sorted = sortEvents(events, params.sort);
   return {
     status: 200,
     data: sorted.slice((page - 1) * limit, page * limit),
@@ -215,6 +251,7 @@ function createEvent({ headers, body }) {
     ticketPrice: body.ticketPrice,
     totalSeats: body.seatsAvailable,
     seatsAvailable: body.seatsAvailable,
+    ...cleanMedia(body),
   };
   getDb().events.push(event);
   persist();
@@ -235,6 +272,7 @@ function updateEvent({ headers, id, body }) {
     category: body.category,
     dateTime: new Date(body.dateTime).toISOString(),
     ticketPrice: body.ticketPrice,
+    ...cleanMedia(body),
   });
   persist();
   return { status: 200, data: { ...event } };
