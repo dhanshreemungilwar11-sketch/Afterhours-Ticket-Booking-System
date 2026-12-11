@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import { renderApp, signIn } from '../test/renderApp';
+
+const cardTitles = () => screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
+
+describe('Event discovery', () => {
+  it('lists upcoming events only (past events are hidden)', async () => {
+    await signIn();
+    renderApp('/events');
+    expect(await screen.findByText('Midnight Jazz on the Lake')).toBeInTheDocument();
+    expect(screen.queryByText('Nagpur Quiz Night')).not.toBeInTheDocument();
+  });
+
+  it('searches by name through the search endpoint', async () => {
+    await signIn();
+    const { user } = renderApp('/events');
+    await screen.findByText('Midnight Jazz on the Lake');
+    await user.type(screen.getByRole('searchbox', { name: 'Search events' }), 'hamlet');
+    expect(await screen.findByText('1 event matches your filters', {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(cardTitles()).toEqual(['Hamlet, Retold in Bombay']);
+  });
+
+  it('filters by category', async () => {
+    await signIn();
+    const { user } = renderApp('/events');
+    await screen.findByText('Midnight Jazz on the Lake');
+    await user.click(screen.getByRole('button', { name: 'Theatre' }));
+    expect(await screen.findByText('2 events match your filters', {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(cardTitles()).toEqual(['Hamlet, Retold in Bombay', 'Ek Sham Natak Ke Naam']);
+  });
+
+  it('reads filters from the URL, so searches can be shared', async () => {
+    await signIn();
+    renderApp('/events?maxPrice=500');
+    expect(await screen.findByText(/match your filters/, {}, { timeout: 2000 })).toBeInTheDocument();
+    for (const title of cardTitles()) expect(['Vidarbha T20 League Final', 'Mumbai Design Week Talks', 'Ek Sham Natak Ke Naam']).toContain(title);
+  });
+
+  it('shows an inline error for a min price above the max price', async () => {
+    await signIn();
+    renderApp('/events?minPrice=900&maxPrice=100');
+    expect(await screen.findByText('Max price must be at least the min price.')).toBeInTheDocument();
+  });
+
+  it('shows an empty state with a way out when nothing matches', async () => {
+    await signIn();
+    const { user } = renderApp('/events?q=no-such-event');
+    expect(await screen.findByText('No events match your filters', {}, { timeout: 2000 })).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'Clear filters' })[0]);
+    expect(await screen.findByText('Midnight Jazz on the Lake', {}, { timeout: 2000 })).toBeInTheDocument();
+  });
+});

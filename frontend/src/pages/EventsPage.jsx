@@ -26,6 +26,12 @@ function withoutInvalid(filters, errors) {
   return next;
 }
 
+function resultSummary(count, searching) {
+  const events = count === 1 ? '1 event' : `${count} events`;
+  if (!searching) return events;
+  return `${events} ${count === 1 ? 'matches' : 'match'} your filters`;
+}
+
 /**
  * The discovery dashboard. Every filter lives in the URL (?category=concert&q=jazz),
  * so a search can be shared or bookmarked, and Back works as expected.
@@ -91,8 +97,7 @@ export default function EventsPage() {
       </div>
 
       <p className="mb-5 mt-8 text-sm text-smoke" aria-live="polite">
-        {!loading && !error && (events.length === 1 ? '1 event' : `${events.length} events`)}
-        {!loading && !error && searching && ' match your filters'}
+        {!loading && !error && resultSummary(events.length, searching)}
       </p>
 
       <EventGrid
