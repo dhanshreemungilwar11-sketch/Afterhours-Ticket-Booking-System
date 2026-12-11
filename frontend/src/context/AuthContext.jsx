@@ -54,7 +54,7 @@ export function AuthProvider({ children }) {
     () => ({
       user: session?.user ?? null,
       isAuthenticated: Boolean(session),
-      isAdmin: session?.user?.role === 'ADMIN',
+      isAdmin: session?.user?.role === 'admin',
       sessionEnded,
       login,
       register,

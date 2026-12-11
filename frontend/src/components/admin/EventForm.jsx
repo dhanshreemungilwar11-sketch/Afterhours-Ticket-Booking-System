@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CATEGORIES } from '../../utils/format';
 import { toEventDate, validateEventForm } from '../../utils/validators';
 import FormInput from '../ui/FormInput';
@@ -18,17 +19,21 @@ export const EMPTY_EVENT_FORM = {
   seatsAvailable: '',
 };
 
-/** Form values -> the JSON body the API expects. Date and time become one UTC ISO string. */
-export function toEventPayload(values) {
-  return {
+/**
+ * Form values -> the JSON body the API expects. Date and time become one UTC ISO string.
+ * Seats are only sent when creating: the API refuses seat changes on update.
+ */
+export function toEventPayload(values, { isEdit = false } = {}) {
+  const payload = {
     eventCode: values.eventCode.trim().toUpperCase(),
     name: values.name.trim(),
     venue: values.venue.trim(),
     category: values.category,
     dateTime: toEventDate(values.date, values.time).toISOString(),
     ticketPrice: Number(values.ticketPrice),
-    seatsAvailable: Number(values.seatsAvailable),
   };
+  if (!isEdit) payload.seatsAvailable = Number(values.seatsAvailable);
+  return payload;
 }
 
 /**
@@ -69,7 +74,7 @@ export default function EventForm({ initialValues = EMPTY_EVENT_FORM, isEdit = f
       document.querySelector('[aria-invalid="true"]')?.focus();
       return;
     }
-    onSubmit(toEventPayload(values));
+    onSubmit(toEventPayload(values, { isEdit }));
   }
 
   return (
@@ -93,17 +98,29 @@ export default function EventForm({ initialValues = EMPTY_EVENT_FORM, isEdit = f
         <FormInput label="Date" type="date" value={values.date} onChange={set('date')} error={errors.date} />
         <FormInput label="Start time" type="time" value={values.time} onChange={set('time')} error={errors.time} />
         <FormInput label="Ticket price (₹)" type="number" inputMode="decimal" min="0" step="0.01" value={values.ticketPrice} onChange={set('ticketPrice')} error={errors.ticketPrice} hint="0 for a free event." />
-        <FormInput
-          label="Seats available"
-          type="number"
-          inputMode="numeric"
-          min={isEdit ? 0 : 1}
-          step="1"
-          value={values.seatsAvailable}
-          onChange={set('seatsAvailable')}
-          error={errors.seatsAvailable}
-          hint={isEdit ? 'To add seats without retyping the total, use Add seats.' : undefined}
-        />
+        {isEdit ? (
+          <div className="rounded-xl border border-dashed border-dusk-line p-4 text-sm text-smoke">
+            <p className="font-medium text-ivory">Seats</p>
+            <p className="mt-1">
+              Seats can’t be changed here, so they always match existing bookings. To add seats, use Add seats on{' '}
+              <Link to="/admin/seats" className="font-semibold text-flare hover:underline">
+                Manage seats
+              </Link>
+              .
+            </p>
+          </div>
+        ) : (
+          <FormInput
+            label="Seats available"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step="1"
+            value={values.seatsAvailable}
+            onChange={set('seatsAvailable')}
+            error={errors.seatsAvailable}
+          />
+        )}
       </fieldset>
 
       <div className="flex flex-col-reverse gap-3 border-t border-dusk-line pt-6 sm:flex-row sm:justify-end">

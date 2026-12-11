@@ -68,11 +68,12 @@ export function validateEventForm(values, { now = new Date(), isEdit = false } =
   if (!price) errors.ticketPrice = 'Enter a ticket price (0 for a free event).';
   else if (!MONEY.test(price)) errors.ticketPrice = 'Enter a price of 0 or more, with up to 2 decimals.';
 
-  const seats = String(values.seatsAvailable ?? '').trim();
-  const minSeats = isEdit ? 0 : 1;
-  if (!seats) errors.seatsAvailable = 'Enter the number of seats.';
-  else if (!WHOLE_NUMBER.test(seats) || Number(seats) < minSeats) {
-    errors.seatsAvailable = isEdit ? 'Seats must be a whole number of 0 or more.' : 'A new event needs at least 1 seat.';
+  // Seats are only set when creating. After that they change through Add seats,
+  // which keeps total and available seats in step with existing bookings.
+  if (!isEdit) {
+    const seats = String(values.seatsAvailable ?? '').trim();
+    if (!seats) errors.seatsAvailable = 'Enter the number of seats.';
+    else if (!WHOLE_NUMBER.test(seats) || Number(seats) < 1) errors.seatsAvailable = 'A new event needs at least 1 seat.';
   }
 
   return errors;

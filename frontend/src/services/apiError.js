@@ -1,10 +1,10 @@
 /*
   Turns any failed request into one readable message.
-  The backend sends { error: { code, message } } (see docs/API_CONTRACT.md).
+  The backend sends { success: false, code, message } (see docs/API_CONTRACT.md).
 */
 
 export function getErrorCode(error) {
-  return error?.response?.data?.error?.code ?? null;
+  return error?.response?.data?.code ?? null;
 }
 
 export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
@@ -16,7 +16,8 @@ export function getErrorMessage(error, fallback = 'Something went wrong. Please 
   }
 
   const status = error.response?.status;
-  const apiMessage = error.response?.data?.error?.message;
+  const body = error.response?.data;
+  const apiMessage = body && typeof body === 'object' && body.success === false ? body.message : null;
   if (apiMessage) return apiMessage;
   if (status === 401) return 'Your session has ended. Please log in again.';
   if (status === 403) return 'You don’t have permission to do that.';

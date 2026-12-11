@@ -59,7 +59,7 @@ export function validateTicketCount(value, seatsAvailable) {
 }
 
 export function canCancel(booking, now = new Date()) {
-  if (booking.status === 'CANCELLED') {
+  if (booking.status === 'cancelled') {
     return { allowed: false, reason: 'This booking is already cancelled.' };
   }
   if (hasEventStarted(booking.event, now)) {

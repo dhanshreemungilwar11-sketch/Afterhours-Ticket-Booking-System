@@ -39,7 +39,7 @@ export default function LoginPage() {
     try {
       const user = await login({ email: values.email.trim(), password: values.password });
       toast.success(`Welcome back, ${user.name.split(' ')[0]}.`);
-      const fallback = user.role === 'ADMIN' ? '/admin' : '/events';
+      const fallback = user.role === 'admin' ? '/admin' : '/events';
       navigate(location.state?.from || fallback, { replace: true });
     } catch (err) {
       setFormError(getErrorMessage(err, 'Log in failed. Please try again.'));

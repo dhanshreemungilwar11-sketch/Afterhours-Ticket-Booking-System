@@ -45,8 +45,12 @@ export async function mockAdapter(config) {
     result = match.handler({ headers, params: config.params, body, ...match.params });
   } catch (error) {
     if (!(error instanceof MockHttpError)) throw error;
-    const response = respond(error.status, { error: { code: error.code, message: error.message } });
+    // Same error envelope as the real API.
+    const response = respond(error.status, { success: false, code: error.code, message: error.message });
     throw new AxiosError(error.message, AxiosError.ERR_BAD_REQUEST, config, {}, response);
   }
-  return respond(result.status, result.data);
+  // Same success envelope as the real API.
+  const envelope = { success: true, message: 'OK', data: result.data };
+  if (result.meta) envelope.meta = result.meta;
+  return respond(result.status, envelope);
 }

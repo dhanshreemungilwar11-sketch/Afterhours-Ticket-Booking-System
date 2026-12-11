@@ -7,7 +7,7 @@ import StatusBadge from '../ui/StatusBadge';
 import Button from '../ui/Button';
 
 function bookingStatus(booking) {
-  if (booking.status === 'CANCELLED') return { tone: 'inkStop', label: 'Cancelled' };
+  if (booking.status === 'cancelled') return { tone: 'inkStop', label: 'Cancelled' };
   if (hasEventStarted(booking.event)) return { tone: 'ink', label: 'Confirmed' }; // past event: still confirmed, just no longer cancellable
   return { tone: 'inkGo', label: 'Confirmed' };
 }
@@ -19,7 +19,7 @@ function bookingStatus(booking) {
 export default function BookingCard({ booking, onCancel }) {
   const { allowed, reason } = canCancel(booking);
   const status = bookingStatus(booking);
-  const cancelled = booking.status === 'CANCELLED';
+  const cancelled = booking.status === 'cancelled';
 
   return (
     <article

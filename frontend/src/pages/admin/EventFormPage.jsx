@@ -20,7 +20,6 @@ function toFormValues(event) {
     date,
     time,
     ticketPrice: String(event.ticketPrice),
-    seatsAvailable: String(event.seatsAvailable),
   };
 }
 

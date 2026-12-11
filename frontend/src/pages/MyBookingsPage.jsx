@@ -14,9 +14,9 @@ import Button from '../components/ui/Button';
 
 const TABS = [
   { id: 'all', label: 'All', match: () => true },
-  { id: 'upcoming', label: 'Upcoming', match: (b) => b.status === 'CONFIRMED' && !hasEventStarted(b.event) },
-  { id: 'past', label: 'Past', match: (b) => b.status === 'CONFIRMED' && hasEventStarted(b.event) },
-  { id: 'cancelled', label: 'Cancelled', match: (b) => b.status === 'CANCELLED' },
+  { id: 'upcoming', label: 'Upcoming', match: (b) => b.status === 'confirmed' && !hasEventStarted(b.event) },
+  { id: 'past', label: 'Past', match: (b) => b.status === 'confirmed' && hasEventStarted(b.event) },
+  { id: 'cancelled', label: 'Cancelled', match: (b) => b.status === 'cancelled' },
 ];
 
 export default function MyBookingsPage() {
