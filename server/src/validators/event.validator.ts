@@ -1,7 +1,8 @@
 import { body, query } from 'express-validator';
-import type { Category } from '../types/models';
+import type { Category, EventSort } from '../types/models';
 
 export const CATEGORIES: Category[] = ['concert', 'conference', 'sports', 'theatre'];
+export const SORTS: EventSort[] = ['date', 'price_asc', 'price_desc'];
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** "2099-03-15" -> start or end of that UTC day; full ISO date-times are used as they are. */
@@ -11,6 +12,7 @@ export function toBoundary(value: string, edge: 'start' | 'end'): Date {
 }
 
 const paginationRules = [
+  query('sort').optional().isIn(SORTS).withMessage(`sort must be one of: ${SORTS.join(', ')}.`),
   query('page').optional().isInt({ min: 1 }).withMessage('page must be a whole number of 1 or more.').toInt(),
   query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('limit must be a whole number from 1 to 100.').toInt(),
 ];

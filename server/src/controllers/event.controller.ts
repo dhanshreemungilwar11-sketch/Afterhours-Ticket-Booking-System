@@ -4,13 +4,18 @@ import * as eventService from '../services/event.service';
 import { sendSuccess } from '../utils/response';
 import { parseId } from '../utils/ids';
 import { requireUser } from './requireUser';
-import type { EventDetails, NewEvent } from '../types/models';
+import type { EventDetails, EventSort, NewEvent } from '../types/models';
 
 const NOT_FOUND = 'This event doesn’t exist or was removed.';
 
 export async function list(req: Request, res: Response): Promise<void> {
-  const { page, limit, includePast } = matchedData(req, { locations: ['query'] }) as { page?: number; limit?: number; includePast?: string };
-  const { events, meta } = await eventService.listEvents({ user: requireUser(req), page, limit, includePast: includePast === 'true' });
+  const { page, limit, sort, includePast } = matchedData(req, { locations: ['query'] }) as {
+    page?: number;
+    limit?: number;
+    sort?: EventSort;
+    includePast?: string;
+  };
+  const { events, meta } = await eventService.listEvents({ user: requireUser(req), page, limit, sort, includePast: includePast === 'true' });
   sendSuccess(res, { message: 'Events loaded', data: events, meta });
 }
 

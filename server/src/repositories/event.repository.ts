@@ -6,7 +6,7 @@
 */
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { pool, type Queryable } from '../config/database';
-import type { Category, Event, EventDetails, NewEvent } from '../types/models';
+import type { Category, Event, EventDetails, EventSort, NewEvent } from '../types/models';
 
 const COLUMNS = 'id, event_code, name, venue, category, event_date, ticket_price, total_seats, available_seats, image_url, description';
 
@@ -46,24 +46,33 @@ function likeContains(text: string): string {
   return `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 }
 
+// ORDER BY clauses come only from this fixed map, never from the request. Ties always fall back to date, then id,
+// so pages never overlap or skip rows.
+const ORDER_BY: Record<EventSort, string> = {
+  date: 'event_date ASC, id ASC',
+  price_asc: 'ticket_price ASC, event_date ASC, id ASC',
+  price_desc: 'ticket_price DESC, event_date ASC, id ASC',
+};
+
 interface Page {
   page: number;
   limit: number;
+  sort?: EventSort;
 }
 
-async function findPage({ where, params, page, limit }: Page & { where: string; params: unknown[] }) {
+async function findPage({ where, params, page, limit, sort = 'date' }: Page & { where: string; params: unknown[] }) {
   const [countRows] = await pool.query<RowDataPacket[]>(`SELECT COUNT(*) AS total FROM events WHERE ${where}`, params);
   const [rows] = await pool.query<EventRow[]>(
-    `SELECT ${COLUMNS} FROM events WHERE ${where} ORDER BY event_date ASC, id ASC LIMIT ? OFFSET ?`,
+    `SELECT ${COLUMNS} FROM events WHERE ${where} ORDER BY ${ORDER_BY[sort]} LIMIT ? OFFSET ?`,
     [...params, limit, (page - 1) * limit],
   );
   return { events: rows.map(toEvent), total: Number(countRows[0]?.total ?? 0) };
 }
 
 /** Upcoming events (or all, for admins), soonest first. */
-export function list({ page, limit, includePast, now }: Page & { includePast: boolean; now: Date }) {
+export function list({ page, limit, sort, includePast, now }: Page & { includePast: boolean; now: Date }) {
   const where = includePast ? 'deleted_at IS NULL' : 'deleted_at IS NULL AND event_date > ?';
-  return findPage({ where, params: includePast ? [] : [now], page, limit });
+  return findPage({ where, params: includePast ? [] : [now], page, limit, sort });
 }
 
 export interface SearchFilters {
@@ -77,7 +86,7 @@ export interface SearchFilters {
 }
 
 /** Upcoming events matching every filter that was given. */
-export function search({ q, venue, category, from, to, minPrice, maxPrice, page, limit, now }: SearchFilters & Page & { now: Date }) {
+export function search({ q, venue, category, from, to, minPrice, maxPrice, page, limit, sort, now }: SearchFilters & Page & { now: Date }) {
   const conditions = ['deleted_at IS NULL', 'event_date > ?'];
   const params: unknown[] = [now];
 
@@ -110,7 +119,7 @@ export function search({ q, venue, category, from, to, minPrice, maxPrice, page,
     params.push(maxPrice);
   }
 
-  return findPage({ where: conditions.join(' AND '), params, page, limit });
+  return findPage({ where: conditions.join(' AND '), params, page, limit, sort });
 }
 
 /**

@@ -6,6 +6,7 @@
 export type Role = 'customer' | 'admin';
 export type Category = 'concert' | 'conference' | 'sports' | 'theatre';
 export type BookingStatus = 'confirmed' | 'cancelled';
+export type EventSort = 'date' | 'price_asc' | 'price_desc';
 
 export interface PublicUser {
   id: number;

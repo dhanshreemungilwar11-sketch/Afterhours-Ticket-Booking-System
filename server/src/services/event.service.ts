@@ -5,7 +5,7 @@ import ApiError from '../utils/ApiError';
 import { toBoundary } from '../validators/event.validator';
 import { hasStarted } from '../utils/time';
 import { isDuplicateKey } from '../utils/dbErrors';
-import type { Category, Event, EventDetails, NewEvent, PageMeta, PublicUser } from '../types/models';
+import type { Category, Event, EventDetails, EventSort, NewEvent, PageMeta, PublicUser } from '../types/models';
 
 const DEFAULT_LIMIT = 50;
 
@@ -17,15 +17,17 @@ export async function listEvents({
   user,
   page = 1,
   limit = DEFAULT_LIMIT,
+  sort = 'date',
   includePast = false,
 }: {
   user: PublicUser;
   page?: number;
   limit?: number;
+  sort?: EventSort;
   includePast?: boolean;
 }): Promise<{ events: Event[]; meta: PageMeta }> {
   if (includePast && user.role !== 'admin') throw ApiError.forbidden('Only administrators can see past events.');
-  const { events, total } = await eventRepository.list({ page, limit, includePast, now: new Date() });
+  const { events, total } = await eventRepository.list({ page, limit, sort, includePast, now: new Date() });
   return { events, meta: pageMeta({ page, limit, total }) };
 }
 
@@ -39,6 +41,7 @@ export interface SearchQuery {
   maxPrice?: number;
   page?: number;
   limit?: number;
+  sort?: EventSort;
 }
 
 export async function searchEvents({
@@ -51,6 +54,7 @@ export async function searchEvents({
   maxPrice,
   page = 1,
   limit = DEFAULT_LIMIT,
+  sort = 'date',
 }: SearchQuery): Promise<{ events: Event[]; meta: PageMeta }> {
   const { events, total } = await eventRepository.search({
     q,
@@ -62,6 +66,7 @@ export async function searchEvents({
     maxPrice,
     page,
     limit,
+    sort,
     now: new Date(),
   });
   return { events, meta: pageMeta({ page, limit, total }) };
