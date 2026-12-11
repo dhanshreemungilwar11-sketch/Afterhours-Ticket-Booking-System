@@ -96,8 +96,12 @@ export default function LandingPage() {
     <>
       <VortexHero />
 
-      <div className="border-y border-ink-line py-6 text-cream [&_svg]:text-orange">
-        <Marquee items={['Discover', 'Experience', 'Connect', 'Repeat']} className="font-display text-4xl font-extrabold uppercase sm:text-6xl" />
+      <div className="border-y border-ink-line py-6 text-cream [&_svg]:text-cream/40">
+        <Marquee
+          items={['Discover', 'Experience', 'Connect', 'Repeat']}
+          highlight={['Discover', 'Experience', 'Repeat']}
+          className="font-display text-4xl font-extrabold uppercase sm:text-6xl"
+        />
       </div>
 
       <section className="mx-auto max-w-7xl px-5 pt-32" aria-labelledby="search-heading">
