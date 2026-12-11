@@ -46,4 +46,12 @@ describe('database seed (admin bootstrap)', () => {
     await seedDatabase({ admin, sampleEvents: true });
     expect(await countRows('events')).toBe(created);
   });
+
+  it('gives every sample event its own https photo and a description', async () => {
+    await seedDatabase({ admin, sampleEvents: true });
+    expect(await countRows('events', "image_url LIKE 'https://images.unsplash.com/%'")).toBe(await countRows('events'));
+    expect(await countRows('events', 'CHAR_LENGTH(description) > 40')).toBe(await countRows('events'));
+    const { distinctPhotos, total } = await firstRow('SELECT COUNT(DISTINCT image_url) AS distinctPhotos, COUNT(*) AS total FROM events');
+    expect(Number(distinctPhotos)).toBe(Number(total));
+  });
 });
