@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit -p .",
     "db:init": "tsx database/init.ts",
+    "db:migrate": "tsx database/init.ts",
     "db:seed": "tsx database/seed.ts",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",

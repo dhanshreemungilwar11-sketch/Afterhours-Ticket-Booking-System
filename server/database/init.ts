@@ -1,17 +1,19 @@
 /*
-  npm run db:init             creates any missing tables in DB_NAME
-  npm run db:init -- --reset  drops and recreates them (not allowed in production)
+  npm run db:migrate            applies any pending migrations to DB_NAME (safe to repeat)
+  npm run db:migrate -- --reset drops every table and starts again (not allowed in production)
+  npm run db:init               same as db:migrate (kept for existing instructions)
 */
-import { applySchema } from './applySchema';
+import { migrate } from './migrate';
 import config from '../src/config/environment';
 
 const reset = process.argv.includes('--reset');
 
-applySchema({ reset })
-  .then(() => {
-    console.log(`Schema ${reset ? 'rebuilt' : 'applied'} on database "${config.db.name}".`);
+migrate({ reset })
+  .then((ran) => {
+    const what = ran.length ? `applied ${ran.join(', ')}` : 'already up to date';
+    console.log(`Database "${config.db.name}": ${what}.`);
   })
   .catch((error: Error) => {
-    console.error(`Database init failed: ${error.message}`);
+    console.error(`Migration failed: ${error.message}`);
     process.exitCode = 1;
   });

@@ -15,5 +15,5 @@
     "forceConsistentCasingInFileNames": true,
         "noEmit": true
   },
-  "include": ["src", "database", "tests", "*.ts"]
+  "include": ["src", "database", "migrations", "tests", "*.ts"]
 }

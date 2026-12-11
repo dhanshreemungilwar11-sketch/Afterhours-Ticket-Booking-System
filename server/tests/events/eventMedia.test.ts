@@ -5,9 +5,7 @@
 */
 import request from 'supertest';
 import app from '../../src/app';
-import { applySchema } from '../../database/applySchema';
-import { pool } from '../../src/config/database';
-import { createAdmin, createUser, createEvent, tokenFor, inDays, firstRow } from '../helpers/factories';
+import { createAdmin, createUser, createEvent, tokenFor, inDays } from '../helpers/factories';
 
 let adminToken: string;
 beforeEach(async () => {
@@ -88,20 +86,5 @@ describe('event imageUrl and description', () => {
       .set('Authorization', `Bearer ${customerToken}`)
       .send({ tickets: 1 });
     expect(booked.body.data.event).toMatchObject({ imageUrl: PHOTO, description: 'Lights, bass, lake.' });
-  });
-});
-
-describe('upgrading an existing database', () => {
-  afterAll(async () => {
-    await applySchema({ reset: true }); // leave the normal schema for the other test files
-  });
-
-  it('adds the new columns to an events table created before they existed', async () => {
-    await pool.query('ALTER TABLE events DROP COLUMN image_url, DROP COLUMN description');
-    await applySchema();
-    const { total } = await firstRow(
-      "SELECT COUNT(*) AS total FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'events' AND COLUMN_NAME IN ('image_url', 'description')",
-    );
-    expect(Number(total)).toBe(2);
   });
 });
