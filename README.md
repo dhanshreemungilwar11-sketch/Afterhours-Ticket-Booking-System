@@ -15,7 +15,7 @@ tickets and cancel them before the event starts. Administrators create, edit and
 
 ## Contents
 
-1. [Product overview](#1-product-overview)
+1. [Product overview](#1-product-overview) (with screenshots)
 2. [Features](#2-features)
 3. [Architecture](#3-architecture)
 4. [Folder structure](#4-folder-structure)
@@ -37,6 +37,18 @@ AFTERHOURS presents every event as a printed ticket: poster on top, details in t
 the price and the Book button. Customers search by name, venue, category, date and price, book with a live total,
 receive a confirmation ticket with a booking reference, and manage everything in My bookings. Admins get an
 overview of upcoming events, sold-out and low-seat alerts, and tools to manage events and seats.
+
+### Screenshots
+
+Captured from the running app (frontend in live mode, Express API, MySQL with the sample events).
+
+| | |
+|---|---|
+| **Landing page** ![Landing page](docs/screenshots/01-landing.png) | **Discover events** ![Event cards](docs/screenshots/02-discover-events.png) |
+| **Search and filters** (concerts up to ₹900) ![Filters](docs/screenshots/03-search-and-filters.png) | **Choosing tickets** with a live total ![Booking dialog](docs/screenshots/04-book-tickets.png) |
+| **Confirmed ticket** from the server's response ![Confirmation](docs/screenshots/05-booking-confirmed.png) | **My bookings**: cancel only where allowed; cancelled stays in history ![My bookings](docs/screenshots/06-my-bookings.png) |
+| **Event details** (few seats left) ![Event details](docs/screenshots/07-event-details.png) | **Admin overview** ![Admin overview](docs/screenshots/08-admin-overview.png) |
+| **Duplicate event code** rejected by the API ![Duplicate code](docs/screenshots/09-admin-duplicate-code.png) | **Mobile** ![Mobile](docs/screenshots/10-mobile-events.png) |
 
 ## 2. Features
 
