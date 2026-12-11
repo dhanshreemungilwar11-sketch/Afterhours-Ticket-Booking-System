@@ -2,7 +2,7 @@
   Admin bootstrap and optional sample data.
 
     npm run db:seed                      creates the admin from ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD
-    npm run db:seed -- --sample-events   also adds a few upcoming sample events (if there are none)
+    npm run db:seed -- --sample-events   also adds fifteen upcoming sample events (if there are none)
 
   There are no built-in admin credentials anywhere in the code. The first
   admin exists only because whoever runs this script chose its details.
@@ -74,6 +74,13 @@ function sampleEvents(): SampleEvent[] {
     ['MUM-DESIGNWK', 'Mumbai Design Week Talks', 'NCPA, Mumbai', 'conference', at(19, 5, 30), 0, 220, 'photo-1505373877841-8d25f7d46678', 'Short talks from product, type and spatial designers on how they work. Free entry, but seats are limited, so book to be sure.'],
     ['PUN-HALFMARA', 'Pune Half Marathon', 'Shaniwar Wada start line, Pune', 'sports', at(24, 0, 30), 1200, 18, 'photo-1452626038306-9aae5e071dd3', '21.1 km through the old city at sunrise, starting at Shaniwar Wada. Timing chip, medal and breakfast for every finisher.'],
     ['NGP-NATAK-07', 'Ek Sham Natak Ke Naam', 'Vasantrao Deshpande Hall, Nagpur', 'theatre', at(30, 13), 300, 410, 'photo-1579539760267-b2e78d9d735e', 'An evening of three short Marathi and Hindi plays by new writers, followed by a conversation with the directors.'],
+    ['PUN-FOUNDERS-AM', "Founders' Breakfast, Pune", 'Hyatt Regency, Pune', 'conference', at(5, 3), 499, 22, 'photo-1775163560631-6ff15eb2fa1f', 'Coffee, poha and an hour of honest conversation with founders who have raised, hired and failed in Pune. Small tables, no slides.'],
+    ['NGP-CITY-DERBY', 'Nagpur City Derby', 'Yashwant Stadium, Nagpur', 'sports', at(8, 12, 30), 250, 640, 'photo-1762013315117-1c8005ad2b41', "The city's two oldest football clubs, ninety minutes under the floodlights. Bring a scarf; the east stand sings from kick-off."],
+    ['MUM-FOLK-RAJ', 'Songs of the Desert: Rajasthani Folk', 'Kala Ghoda Arts Precinct, Mumbai', 'concert', at(10, 14), 600, 95, 'photo-1782407439539-b86498ab28c4', 'Kamaicha, dholak and voices that carry. A Manganiyar ensemble plays an open-air evening of songs passed down for generations.'],
+    ['MUM-RAGA-AM', 'Sunday Morning Ragas', 'Shanmukhananda Hall, Mumbai', 'concert', at(17, 1, 30), 400, 9, 'photo-1646765495885-8a61595cb9cf', 'Early ragas for an early hour: a sitar recital with tabla accompaniment, followed by masala chai in the foyer.'],
+    ['MUM-TUGHLAQ', 'Tughlaq, at the Experimental', 'Experimental Theatre, NCPA Mumbai', 'theatre', at(21, 14), 750, 64, 'photo-1741681001273-db60e15e623d', "Girish Karnad's play about a brilliant, impossible sultan, staged in the round with a cast of twelve. Runs two hours with an interval."],
+    ['NGP-WIT-PANEL', 'Women in Tech, Nagpur', 'Hotel Centre Point, Nagpur', 'conference', at(27, 4, 30), 0, 150, 'photo-1772690445981-78b22eacda4b', 'A panel of engineers, founders and hiring managers from Nagpur, then open tables for questions, CV reviews and introductions. Free to attend.'],
+    ['NGP-KUSHTI', 'Kushti Dangal at the Akhada', 'Ganesh Akhada, Mahal, Nagpur', 'sports', at(34, 10, 30), 150, 380, 'photo-1771238113598-c4b3ffd37e4c', 'Traditional mud wrestling, bout after bout, as the light goes. Wrestlers from twelve akhadas across Vidarbha.'],
   ];
 }
 
