@@ -80,7 +80,7 @@ describe('database constraints', () => {
         "INSERT INTO bookings (booking_ref, user_id, event_id, tickets, unit_price, total_price) VALUES ('AH-BBBBBB', ?, 9999, 1, 500, 500)",
         [userId],
       ),
-    ).rejects.toMatchObject({ code: 'ER_NO_REFERENCED_ROW_2' });
+    ).rejects.toMatchObject({ code: expect.stringMatching(/^ER_NO_REFERENCED_ROW/) });
   });
 
   it('refuses to hard-delete an event that has bookings, so history is never orphaned', async () => {
@@ -90,7 +90,7 @@ describe('database constraints', () => {
       "INSERT INTO bookings (booking_ref, user_id, event_id, tickets, unit_price, total_price) VALUES ('AH-CCCCCC', ?, ?, 1, 500, 500)",
       [userId, eventId],
     );
-    await expect(pool.query('DELETE FROM events WHERE id = ?', [eventId])).rejects.toMatchObject({ code: 'ER_ROW_IS_REFERENCED_2' });
+    await expect(pool.query('DELETE FROM events WHERE id = ?', [eventId])).rejects.toMatchObject({ code: expect.stringMatching(/^ER_ROW_IS_REFERENCED/) });
   });
 
   it('requires cancelled_at exactly when a booking is cancelled', async () => {
