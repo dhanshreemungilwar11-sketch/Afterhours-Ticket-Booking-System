@@ -1,1 +1,168 @@
 @import 'tailwindcss';
+@import '@fontsource/big-shoulders-display/latin-700.css';
+@import '@fontsource/big-shoulders-display/latin-800.css';
+@import '@fontsource/instrument-sans/latin-400.css';
+@import '@fontsource/instrument-sans/latin-500.css';
+@import '@fontsource/instrument-sans/latin-600.css';
+
+/*
+  AFTERHOURS design tokens
+  ------------------------
+  midnight  page background (deep blue-charcoal, the venue after dark)
+  dusk      raised surfaces on the dark page (panels, inputs, nav)
+  ivory     the ticket: cards and booking surfaces are printed tickets
+  ink       text printed on ivory
+  flare     the one accent: stage light orange, used for actions only
+  smoke     secondary text on dark
+*/
+@theme {
+  --color-midnight: #171a24;
+  --color-midnight-deep: #12141c;
+  --color-dusk: #222636;
+  --color-dusk-line: #31364a;
+  --color-ivory: #f4ede0;
+  --color-ivory-dim: #e6dccb;
+  --color-ink: #1d1b22;
+  --color-ink-soft: #5b5663;
+  --color-flare: #ff5a1f;
+  --color-flare-hot: #ff7a45;
+  --color-smoke: #9aa0b2;
+  --color-go: #46c08a;
+  --color-amber: #f2ac3a;
+  --color-stop: #ef5d5d;
+
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+
+  --radius-ticket: 14px;
+}
+
+@layer base {
+  html {
+    background: var(--color-midnight);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: 0.005em;
+  }
+
+  /* One clear, consistent focus ring for keyboard users everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--color-flare);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-flare);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /*
+    The ticket: an ivory card with two half-circle notches cut out where the
+    stub tears off. --notch-at sets how far down the notches sit.
+  */
+  .ticket {
+    --notch-at: 62%;
+    position: relative;
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    border-radius: var(--radius-ticket);
+    -webkit-mask:
+      radial-gradient(circle 11px at 0 var(--notch-at), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 11px at 100% var(--notch-at), transparent 98%, #000) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle 11px at 0 var(--notch-at), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 11px at 100% var(--notch-at), transparent 98%, #000) right / 51% 100% no-repeat;
+  }
+
+  /* Dashed tear line that runs between the two notches. */
+  .tear-line {
+    border-top: 2px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--color-dusk-line);
+    background: var(--color-midnight-deep);
+    color: var(--color-ivory);
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
+    transition: border-color 120ms ease;
+  }
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-smoke) 70%, transparent);
+  }
+  .field:focus-visible {
+    outline: none;
+    border-color: var(--color-flare);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-flare) 25%, transparent);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-stop);
+  }
+  /* Native date pickers default to a light icon; make it visible on dark. */
+  .field::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+  }
+}
+
+/* The one orchestrated motion moment: hero tickets dealt onto the table. */
+@keyframes deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(var(--rest-rotate, 0deg)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--rest-rotate, 0deg)) scale(1);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-dusk) 25%, var(--color-dusk-line) 50%, var(--color-dusk) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
