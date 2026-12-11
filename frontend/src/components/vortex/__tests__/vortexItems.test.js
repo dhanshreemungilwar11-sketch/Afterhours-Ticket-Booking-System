@@ -31,6 +31,7 @@ describe('vortex items', () => {
       expect(item.label).toBeTruthy();
       expect(item.line).toBeTruthy();
       expect(item.description).toBeTruthy();
+      expect(item.kinds).toBeTruthy();
       expect(item.href).toBe(`/events?category=${item.category}`);
     }
   });

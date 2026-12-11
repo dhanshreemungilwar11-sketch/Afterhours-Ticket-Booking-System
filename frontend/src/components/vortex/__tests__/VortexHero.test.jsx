@@ -79,6 +79,8 @@ describe('Vortex hero', () => {
         'true',
       );
       expect(screen.getByText('01 / 12')).toBeInTheDocument();
+      expect(screen.getByText('Music · Concerts, gigs, live sets')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: 'Big stage nights' })).toBeInTheDocument();
     });
 
     it('opens the current card from the keyboard-friendly Preview button', async () => {
@@ -89,7 +91,7 @@ describe('Vortex hero', () => {
 
     it('lists every card in the index and opens the one picked', async () => {
       const { user } = renderHero();
-      await user.click(await screen.findByRole('button', { name: 'All categories' }));
+      await user.click(await screen.findByRole('button', { name: 'Index 12' }));
       const index = screen.getByRole('dialog', { name: 'All categories' });
       await user.click(within(index).getByRole('button', { name: /Theatre: Curtain up/ }));
       expect(screen.getByRole('dialog', { name: 'Theatre' })).toBeInTheDocument();
