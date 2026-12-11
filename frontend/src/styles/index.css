@@ -248,3 +248,11 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Soft brand glow behind the vortex (also shown while the 3D scene loads, and behind the carousel). */
+.vortex-glow {
+  background:
+    radial-gradient(ellipse 45% 40% at 50% 48%, rgb(115 87 255 / 0.32), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 64% 62%, rgb(255 79 139 / 0.18), transparent 70%),
+    radial-gradient(ellipse 30% 25% at 38% 36%, rgb(255 113 59 / 0.12), transparent 70%);
+}

@@ -4,11 +4,10 @@ import { CalendarCheck, Search, Ticket } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useEvents } from '../hooks/useEvents';
 import { getAvailability } from '../utils/bookingRules';
-import { CATEGORIES } from '../utils/format';
 import SearchBar from '../components/events/SearchBar';
 import EventGrid from '../components/events/EventGrid';
-import EventArt from '../components/events/EventArt';
-import HeroTicket from '../components/landing/HeroTicket';
+import VortexHero from '../components/vortex/VortexHero';
+import Marquee from '../components/ui/Marquee';
 import Button from '../components/ui/Button';
 import { SITE } from '../config/site';
 import BookingModal from '../components/booking/BookingModal';
@@ -87,7 +86,7 @@ function GuestPreview() {
 }
 
 export default function LandingPage() {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
 
@@ -95,53 +94,19 @@ export default function LandingPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-10 pt-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:pt-20">
-          <div className="min-w-0">
-            <p className="text-lg text-flare">Discover. Reserve. Experience.</p>
-            <h1 className="mt-4 display-xl">
-              Your next unforgettable moment starts here.
-            </h1>
-            <p className="mt-6 max-w-xl text-lg text-smoke">
-              Concerts, conferences, sports and theatre. Find an event, pick your seats and keep every ticket in one place.
-            </p>
-            <div className="mt-8 max-w-xl">
-              <SearchBar value={query} onChange={setQuery} onSubmit={search} placeholder="Try “jazz”, “marathon” or “Hamlet”" />
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button size="lg" to="/events">
-                Discover events
-              </Button>
-              {!isAuthenticated && (
-                <Button size="lg" variant="secondary" to="/register">
-                  Create account
-                </Button>
-              )}
-            </div>
-          </div>
-          <HeroTicket holderName={user?.name?.split(' ')[0] ?? 'You'} />
-        </div>
-      </section>
+      <VortexHero />
 
-      <section id="categories" className="mx-auto max-w-7xl px-5 pt-16" aria-labelledby="categories-heading">
-        <h2 id="categories-heading" className="display-lg">
-          Pick your kind of night
+      <div className="border-y border-ink/10 bg-lime py-4 text-ink">
+        <Marquee items={['Discover', 'Experience', 'Connect', 'Repeat']} className="font-display text-2xl font-extrabold uppercase sm:text-3xl" />
+      </div>
+
+      <section className="mx-auto max-w-7xl px-5 pt-20" aria-labelledby="search-heading">
+        <h2 id="search-heading" className="display-md">
+          Know what you’re looking for?
         </h2>
-        <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {CATEGORIES.map((category) => (
-            <li key={category.value}>
-              <Link
-                to={`/events?category=${category.value}`}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-[18px] border border-dusk-line sm:aspect-[4/3]"
-              >
-                <EventArt event={{ id: category.value, eventCode: `CAT-${category.value}`, category: category.value }} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-105" />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-midnight-deep/90 to-transparent p-3.5 pt-16 sm:p-5">
-                  <span className="font-display text-base font-extrabold sm:text-3xl">{category.label}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-6 max-w-2xl">
+          <SearchBar value={query} onChange={setQuery} onSubmit={search} placeholder="Try “jazz”, “marathon” or “Hamlet”" />
+        </div>
       </section>
 
       {isAuthenticated ? <EventsPreview /> : <GuestPreview />}
