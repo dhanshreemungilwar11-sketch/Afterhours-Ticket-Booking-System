@@ -12,10 +12,6 @@ class ApiError extends Error {
     this.errors = errors;
   }
 
-  static badRequest(code, message) {
-    return new ApiError(400, code, message);
-  }
-
   static unauthorized(message = 'Please log in to continue.', code = 'UNAUTHENTICATED') {
     return new ApiError(401, code, message);
   }
