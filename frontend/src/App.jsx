@@ -12,6 +12,12 @@ import EventDetailsPage from './pages/EventDetailsPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import ProfilePage from './pages/ProfilePage';
 import NotFoundPage from './pages/NotFoundPage';
+import AdminRoute from './routes/AdminRoute';
+import AdminLayout from './layouts/AdminLayout';
+import AdminOverviewPage from './pages/admin/AdminOverviewPage';
+import ManageEventsPage from './pages/admin/ManageEventsPage';
+import EventFormPage from './pages/admin/EventFormPage';
+import ManageSeatsPage from './pages/admin/ManageSeatsPage';
 
 // Hash routing is only used for the single-file preview build, where the page
 // can't control the server path. Normal builds use clean URLs.
@@ -33,6 +39,16 @@ export function AppRoutes() {
           <Route path="events/:id" element={<EventDetailsPage />} />
           <Route path="bookings" element={<MyBookingsPage />} />
           <Route path="profile" element={<ProfilePage />} />
+        </Route>
+
+        <Route path="admin" element={<AdminRoute />}>
+          <Route element={<AdminLayout />}>
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="events" element={<ManageEventsPage />} />
+            <Route path="events/new" element={<EventFormPage />} />
+            <Route path="events/:id/edit" element={<EventFormPage />} />
+            <Route path="seats" element={<ManageSeatsPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

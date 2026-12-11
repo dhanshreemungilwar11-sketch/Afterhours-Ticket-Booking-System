@@ -56,3 +56,13 @@ export function categoryLabel(value) {
 export function cn(...classes) {
   return classes.filter(Boolean).join(' ');
 }
+
+/** ISO date -> the 'YYYY-MM-DD' and 'HH:mm' values a date/time input expects, in local time. */
+export function toDateInputs(iso) {
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, '0');
+  return {
+    date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+  };
+}

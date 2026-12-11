@@ -47,7 +47,8 @@ export default function Navbar() {
           </span>
         )}
 
-        <ul className="ml-auto hidden items-center gap-1 md:flex">
+        {/* On admin pages at large widths the sidebar takes over these links. */}
+        <ul className={cn('ml-auto hidden items-center gap-1 md:flex', isAdmin && location.pathname.startsWith('/admin') && 'lg:hidden')}>
           {links.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} end={link.end} className={linkClass}>
@@ -57,7 +58,7 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="ml-auto flex items-center gap-3 md:ml-0">
+        <div className={cn('ml-auto flex items-center gap-3 md:ml-0', isAdmin && location.pathname.startsWith('/admin') && 'lg:ml-auto')}>
           {isAuthenticated ? (
             <div className="hidden md:block">
               <AccountMenu onLogout={handleLogout} />
