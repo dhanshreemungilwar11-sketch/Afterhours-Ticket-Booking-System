@@ -23,7 +23,7 @@ export default function ProgressRail({ items, active, onGo, className }) {
                   'h-[3px] rounded-full transition-all duration-300 group-focus-visible:ring-2 group-focus-visible:ring-lime group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-ink',
                   i === active ? 'w-9' : 'w-4 bg-cream/30 group-hover:bg-cream/70',
                 )}
-                style={i === active ? { backgroundColor: HEX[item.accent] } : undefined}
+                style={i === active ? { backgroundColor: HEX.orange } : undefined}
               />
             </button>
           </li>

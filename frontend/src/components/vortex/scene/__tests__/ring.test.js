@@ -22,7 +22,8 @@ describe('ring placement', () => {
     for (let i = 0; i < N - 1; i += 1) {
       const a = ringPlacement(i, 0, N).angle;
       const b = ringPlacement(i + 1, 0, N).angle;
-      expect(b - a).toBeCloseTo(step);
+      const gap = (((b - a) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); // angles wrap round the circle
+      expect(gap).toBeCloseTo(step);
     }
   });
 

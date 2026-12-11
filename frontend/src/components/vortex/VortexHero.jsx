@@ -1,6 +1,5 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
-import { LayoutGrid } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import Button from '../ui/Button';
 import ProgressRail from './ProgressRail';
@@ -8,8 +7,8 @@ import VortexCarousel from './VortexCarousel';
 import VortexIndex from './VortexIndex';
 import VortexPreview from './VortexPreview';
 import { buildVortexItems, cardCountForWidth } from './vortexItems';
-import { HEX, ON_ACCENT } from './scene/palette';
-import { activeIndexFor, progressForIndex, restOnCards } from './scene/spiral';
+import { HEX } from './scene/palette';
+import { activeIndexFor, progressForIndex, restOnCards } from './scene/ring';
 import { supportsWebGL } from './scene/supportsWebGL';
 
 const VortexCanvas = lazy(() => import('./VortexCanvas'));
@@ -33,17 +32,14 @@ const SCROLL_PER_CARD = 38;
 
 function Headline({ isAuthenticated }) {
   return (
-    <div className="max-w-xl">
-      <h1 className="display-lg text-balance">The City Is Your Playground.</h1>
-      <p className="mt-4 hidden max-w-md text-lg text-cream/80 sm:block">
-        Music, conferences, sports and theatre. Travel through the city’s nights, then pick your seats.
-      </p>
+    <div className="max-w-xs sm:max-w-sm">
+      <h1 className="font-display text-[clamp(2.2rem,4.6vw,4rem)] font-black uppercase leading-[0.88]">
+        The City Is Your Playground.
+      </h1>
       <div className="mt-5 flex flex-wrap gap-3 sm:mt-6">
-        <Button size="lg" to="/events" className="max-sm:h-11 max-sm:px-5">
-          Explore events
-        </Button>
+        <Button to="/events">Explore events</Button>
         {!isAuthenticated && (
-          <Button size="lg" variant="outline" to="/register" className="max-sm:h-11 max-sm:px-5">
+          <Button variant="outline" to="/register" className="lg:hidden">
             Create account
           </Button>
         )}
@@ -160,8 +156,6 @@ export default function VortexHero() {
       aria-label="Explore by category"
     >
       <div className="sticky top-0 h-svh overflow-hidden">
-        <div aria-hidden="true" className="vortex-glow pointer-events-none absolute inset-0" />
-
         <div className="absolute inset-0">
           <SceneBoundary onError={() => setFailed(true)}>
             <Suspense fallback={null}>
@@ -196,58 +190,57 @@ export default function VortexHero() {
         />
 
         {/* Overlay. Only the controls take clicks, so the cards underneath stay clickable. */}
-        <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-7xl flex-col justify-between px-5 pb-8 pt-24 sm:pb-10 lg:pt-28">
-          <div className="pointer-events-auto self-start">
-            <Headline isAuthenticated={isAuthenticated} />
-          </div>
-
-          <div className="flex items-end justify-between gap-6">
-            <motion.div
-              key={current.key}
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: 'easeOut' }}
-              className="pointer-events-auto max-w-sm rounded-[18px] bg-ink/70 p-4 backdrop-blur-md sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
-              aria-live="polite"
-            >
-              <p className="font-display text-sm font-bold tabular-nums text-cream/70">
-                {number(active + 1)} / {number(items.length)}
-              </p>
-              <div className="mt-2 flex items-center gap-3">
-                <span
-                  className="rounded-full px-3 py-1 text-sm font-semibold"
-                  style={{ backgroundColor: HEX[current.accent], color: ON_ACCENT[current.accent] }}
-                >
-                  {current.label}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPreview(active)}
-                  aria-label={`Preview ${current.label}`}
-                >
-                  Preview
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setIndexOpen(true)}
-                  aria-label="All categories"
-                  className="px-2 text-cream sm:px-4"
-                >
-                  <LayoutGrid size={16} aria-hidden="true" />
-                  <span className="hidden sm:inline">All categories</span>
-                </Button>
-              </div>
-              <p className="mt-3 font-display text-2xl font-bold sm:text-3xl">{current.line}</p>
-            </motion.div>
-
-            <div className="flex shrink-0 flex-col items-end gap-6">
-              <p className="hidden text-sm text-cream/60 sm:block">Scroll to travel. Click a card to open it.</p>
+        <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-7xl flex-col justify-between px-5 pb-8 pt-24 sm:pb-12 lg:pt-28">
+          <div className="flex items-start justify-between gap-6">
+            <div className="pointer-events-auto">
+              <h1 className="font-display text-2xl font-black uppercase leading-none sm:text-3xl">
+                The City Is Your Playground.
+              </h1>
+              <p className="mt-1 text-sm text-ink-muted">Events in your city, after dark</p>
             </div>
+            <button
+              type="button"
+              onClick={() => setIndexOpen(true)}
+              className="pointer-events-auto shrink-0 rounded-full border border-cream/25 px-4 py-2 text-sm font-semibold text-cream transition-colors hover:border-cream hover:bg-cream/5"
+            >
+              Index <sup className="ml-0.5 text-[0.65rem] text-ink-muted">{items.length}</sup>
+            </button>
           </div>
-        </div>
 
+          <motion.div
+            key={current.key}
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-auto"
+            aria-live="polite"
+          >
+            <p className="text-sm font-semibold tabular-nums text-cream">
+              {number(active + 1)} / {number(items.length)}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="text-sm text-ink-muted">
+                {current.label} · {current.kinds}
+              </p>
+              <button
+                type="button"
+                onClick={() => setPreview(active)}
+                aria-label={`Preview ${current.label}`}
+                className="rounded-full border border-cream/25 px-3 py-1 text-sm font-semibold text-cream transition-colors hover:border-cream"
+              >
+                Preview
+              </button>
+            </div>
+            <h2 className="mt-3 flex items-center gap-3 font-display text-[clamp(2.4rem,7vw,6.2rem)] font-black uppercase leading-[0.85] sm:gap-5">
+              <span
+                aria-hidden="true"
+                className="size-3 shrink-0 rounded-full sm:size-5"
+                style={{ backgroundColor: HEX.orange }}
+              />
+              {current.line}
+            </h2>
+          </motion.div>
+        </div>
       </div>
       {dialogs}
     </section>

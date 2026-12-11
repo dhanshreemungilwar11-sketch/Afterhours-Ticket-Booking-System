@@ -1,14 +1,19 @@
-import { HEX, ON_ACCENT } from './palette';
+import { HEX } from './palette';
 
 /*
   Draws one vortex card onto a 2D canvas, which the 3D scene uses as a texture.
-  Text is drawn once here, not every frame. Without a photo (still loading, or it
-  failed) the card gets abstract art in its category colour, so it never looks empty.
+  Landscape, with a transparent border for the frame the scene draws behind it, a small label top-right and
+  the card's line in large type bottom-left. Text is drawn once here, not every frame.
+  Without a photo (still loading, or it failed) the card gets glow-and-rings art in
+  its category colour, so it never looks empty.
 */
 
-export const CARD_SIZE = { width: 768, height: 1024 };
-const PAD = 56;
-const RADIUS = 44;
+export const CARD_SIZE = { width: 1024, height: 768 };
+const FRAME = 14;
+const RADIUS = 34;
+const PAD = 48;
+const DISPLAY = '"Big Shoulders Display Variable", "Arial Narrow", sans-serif';
+const TEXT = '"Onest Variable", system-ui, sans-serif';
 
 function roundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -20,39 +25,36 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawCover(ctx, image, w, h) {
+function drawCover(ctx, image, x, y, w, h) {
   const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
   const dw = image.naturalWidth * scale;
   const dh = image.naturalHeight * scale;
-  ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
 
 /** Abstract art for a card without a photo: a glow and rings, placed differently per card. */
-function drawArt(ctx, accent, variant, w, h) {
-  const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, HEX.inkRaised);
-  bg.addColorStop(1, HEX.ink);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
-
+function drawArt(ctx, accent, variant, x, y, w, h) {
+  ctx.fillStyle = HEX.inkRaised;
+  ctx.fillRect(x, y, w, h);
   const spots = [
-    [0.78, 0.22],
-    [0.2, 0.3],
-    [0.62, 0.48],
+    [0.72, 0.3],
+    [0.3, 0.35],
+    [0.55, 0.55],
   ];
   const [sx, sy] = spots[variant % spots.length];
-  const glow = ctx.createRadialGradient(sx * w, sy * h, 0, sx * w, sy * h, w * 0.85);
-  glow.addColorStop(0, `${accent}EE`);
-  glow.addColorStop(0.45, `${accent}55`);
+  const cx = x + sx * w;
+  const cy = y + sy * h;
+  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, w * 0.7);
+  glow.addColorStop(0, `${accent}DD`);
+  glow.addColorStop(0.4, `${accent}44`);
   glow.addColorStop(1, `${accent}00`);
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.strokeStyle = `${HEX.cream}26`;
-  ctx.lineWidth = 3;
-  for (let i = 1; i <= 7; i += 1) {
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = `${HEX.cream}22`;
+  ctx.lineWidth = 2.5;
+  for (let i = 1; i <= 9; i += 1) {
     ctx.beginPath();
-    ctx.arc(sx * w, sy * h, i * 70, 0, Math.PI * 2);
+    ctx.arc(cx, cy, i * 64, 0, Math.PI * 2);
     ctx.stroke();
   }
 }
@@ -70,54 +72,61 @@ function fitFont(ctx, text, weight, family, size, min, maxWidth) {
 
 export function drawCard(ctx, item, image, variant = 0) {
   const { width: w, height: h } = CARD_SIZE;
-  const accent = HEX[item.accent] ?? HEX.violet;
+  const accent = HEX[item.accent] ?? HEX.orange;
   ctx.clearRect(0, 0, w, h);
+
+  // The frame is left transparent: the scene puts a frame behind each card
+  // (paper white, ember for the current card), so it can change colour without redrawing.
+
+  // Picture area
+  const ix = FRAME;
+  const iy = FRAME;
+  const iw = w - FRAME * 2;
+  const ih = h - FRAME * 2;
   ctx.save();
-  roundedRect(ctx, 0, 0, w, h, RADIUS);
+  roundedRect(ctx, ix, iy, iw, ih, RADIUS - FRAME / 2);
   ctx.clip();
+  if (image) drawCover(ctx, image, ix, iy, iw, ih);
+  else drawArt(ctx, accent, variant, ix, iy, iw, ih);
 
-  if (image) {
-    drawCover(ctx, image, w, h);
-    const tint = ctx.createLinearGradient(0, 0, w, h * 0.5);
-    tint.addColorStop(0, `${accent}40`);
-    tint.addColorStop(1, `${accent}00`);
-    ctx.fillStyle = tint;
-    ctx.fillRect(0, 0, w, h);
-  } else {
-    drawArt(ctx, accent, variant, w, h);
-  }
-
-  // Dark fade at the bottom so the text always reads, photo or not.
-  const shade = ctx.createLinearGradient(0, h * 0.42, 0, h);
-  shade.addColorStop(0, `${HEX.ink}00`);
-  shade.addColorStop(1, `${HEX.ink}F2`);
+  // Dark fade at the bottom so the text always reads
+  const shade = ctx.createLinearGradient(0, ih * 0.35, 0, h);
+  shade.addColorStop(0, 'rgba(0,0,0,0)');
+  shade.addColorStop(1, 'rgba(0,0,0,0.88)');
   ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, w, h);
-
-  // Category pill
-  ctx.font = '600 30px "Onest Variable", system-ui, sans-serif';
-  const pillW = ctx.measureText(item.label).width + 44;
-  roundedRect(ctx, PAD, PAD, pillW, 56, 28);
-  ctx.fillStyle = accent;
-  ctx.fill();
-  ctx.fillStyle = ON_ACCENT[item.accent] ?? HEX.ink;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(item.label, PAD + 22, PAD + 29);
-
-  // Title and line
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = HEX.cream;
-  const size = fitFont(ctx, item.label, 800, '"Unbounded Variable", system-ui, sans-serif', 92, 48, w - PAD * 2);
-  ctx.fillText(item.label, PAD, h - PAD - 66);
-  ctx.font = '500 36px "Onest Variable", system-ui, sans-serif';
-  ctx.fillStyle = `${HEX.cream}D9`;
-  ctx.fillText(item.line, PAD, h - PAD - 66 + Math.max(50, size * 0.62));
-
+  ctx.fillRect(ix, iy, iw, ih);
   ctx.restore();
 
-  // Thin edge
-  roundedRect(ctx, 1.5, 1.5, w - 3, h - 3, RADIUS);
-  ctx.strokeStyle = `${HEX.cream}30`;
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  // Label pill, top right: paper white with a dot in the category colour
+  ctx.font = `600 30px ${TEXT}`;
+  const textW = ctx.measureText(item.label).width;
+  const pillW = textW + 74;
+  const px = w - FRAME - PAD + 8 - pillW;
+  const py = FRAME + PAD - 16;
+  roundedRect(ctx, px, py, pillW, 54, 27);
+  ctx.fillStyle = HEX.cream;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(px + 28, py + 27, 8, 0, Math.PI * 2);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  ctx.fillStyle = HEX.ink;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(item.label, px + 46, py + 28);
+
+  // The line, large, bottom left
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = HEX.cream;
+  const line = item.line.toUpperCase();
+  fitFont(ctx, line, 900, DISPLAY, 150, 70, iw - PAD * 2);
+  ctx.fillText(line, FRAME + PAD, h - FRAME - PAD);
+}
+
+/** White rounded rectangle the size of a card, used as the frame behind it (tinted by the scene). */
+export function drawFrame(ctx) {
+  const { width: w, height: h } = CARD_SIZE;
+  ctx.clearRect(0, 0, w, h);
+  roundedRect(ctx, 0, 0, w, h, RADIUS);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
 }

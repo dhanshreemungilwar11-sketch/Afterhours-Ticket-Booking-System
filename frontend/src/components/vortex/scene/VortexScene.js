@@ -1,7 +1,5 @@
 import {
   AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
   CanvasTexture,
   Color,
   DoubleSide,
@@ -11,10 +9,7 @@ import {
   MeshBasicMaterial,
   PerspectiveCamera,
   PlaneGeometry,
-  Points,
-  PointsMaterial,
   Raycaster,
-  RingGeometry,
   Scene,
   SRGBColorSpace,
   Sprite,
@@ -23,12 +18,12 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { CARD_SIZE, drawCard } from './cardTexture';
+import { CARD_SIZE, drawCard, drawFrame } from './cardTexture';
 import { HEX } from './palette';
-import { SPIRAL, cardPlacement } from './spiral';
+import { ringPlacement } from './ring';
 
 /*
-  The 3D vortex: category cards on a spiral, converging on a glowing centre.
+  The 3D vortex: category cards on a ring around a bright light with rays.
 
   Plain Three.js, kept apart from React. React creates one VortexScene and talks to it
   through a few methods (setProgress, setAccent, setDimmed, setActive, resize, dispose).
@@ -39,10 +34,36 @@ import { SPIRAL, cardPlacement } from './spiral';
   the loop stops whenever the hero is off screen or the tab is hidden.
 */
 
-const CARD_W = 2.4;
-const CARD_H = 3.2;
-const DUST = 420;
-const TUNNEL_END = -SPIRAL.depthStep * SPIRAL.visibleAhead;
+const CARD_W = 1.4;
+const CARD_H = 1.05;
+
+/** Light rays for the centre: thin streaks of different lengths fanning out from the middle. */
+function raysTexture() {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(size / 2, size / 2);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 72; i += 1) {
+    const angle = (i / 72) * Math.PI * 2 + Math.random() * 0.05;
+    const length = size * (0.22 + Math.random() * 0.28);
+    const width = 0.6 + Math.random() * 1.8;
+    const g = ctx.createLinearGradient(0, 0, Math.cos(angle) * length, Math.sin(angle) * length);
+    g.addColorStop(0, `rgba(255,240,225,${0.35 + Math.random() * 0.4})`);
+    g.addColorStop(1, 'rgba(255,240,225,0)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(angle) * length, Math.sin(angle) * length);
+    ctx.stroke();
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
 
 function glowTexture() {
   const size = 256;
@@ -68,7 +89,7 @@ function cardGeometry() {
   const position = geometry.attributes.position;
   for (let i = 0; i < position.count; i += 1) {
     const u = position.getX(i) / (CARD_W / 2);
-    position.setZ(i, -0.2 * u * u);
+    position.setZ(i, -0.16 * u * u);
   }
   position.needsUpdate = true;
   return geometry;
@@ -92,13 +113,12 @@ export class VortexScene {
     this.frame = 0;
     this.time = 0;
     this.last = 0;
-    this.layout = 1;
     this.pointer = new Vector2(10, 10);
     this.pointerDirty = false;
     this.down = null;
     this.raycaster = new Raycaster();
     this.projected = new Vector3();
-    this.accent = new Color(HEX[items[0]?.accent] ?? HEX.violet);
+    this.accent = new Color(HEX[items[0]?.accent] ?? HEX.orange);
     this.accentTarget = this.accent.clone();
     this.labelEl = null;
     this.disposed = false;
@@ -108,13 +128,17 @@ export class VortexScene {
     this.renderer.outputColorSpace = SRGBColorSpace;
 
     this.scene = new Scene();
-    this.scene.fog = new Fog(HEX.ink, 9, 30);
+    this.scene.fog = new Fog(HEX.ink, 7, 16);
     this.camera = new PerspectiveCamera(45, 1, 0.1, 80);
-    this.camera.position.set(0, 0, 7.5);
-    this.camera.lookAt(0, 0, -12);
+    this.camera.position.set(0, 0, 9);
+    this.camera.lookAt(0, 0, 0);
+
+    // The ring is tipped slightly towards the viewer, so it reads as 3D.
+    this.ring = new Group();
+    this.ring.rotation.set(-0.16, 0.2, 0);
+    this.scene.add(this.ring);
 
     this.buildCentre();
-    this.buildDust();
     this.buildCards();
 
     this.tick = this.tick.bind(this);
@@ -134,64 +158,34 @@ export class VortexScene {
 
   buildCentre() {
     this.glowMap = glowTexture();
+    this.raysMap = raysTexture();
+    const additive = { blending: AdditiveBlending, depthWrite: false, fog: false, transparent: true };
+
+    // One light source in the middle: a white core, a soft warm halo and faint rays.
+    this.halo = new Sprite(new SpriteMaterial({ map: this.glowMap, color: new Color('#ffcfb0'), opacity: 0.5, ...additive }));
+    this.halo.scale.set(3.2, 3.2, 1);
+    this.core = new Sprite(new SpriteMaterial({ map: this.glowMap, color: new Color('#ffffff'), ...additive }));
+    this.core.scale.set(1.1, 1.1, 1);
+    this.rays = new Sprite(new SpriteMaterial({ map: this.raysMap, color: new Color('#ffe9dc'), opacity: 0.32, ...additive }));
+    this.rays.scale.set(4.6, 4.6, 1);
+
     const centre = new Group();
-    centre.position.set(0, 0, TUNNEL_END - 2);
-
-    this.halo = new Sprite(
-      new SpriteMaterial({ map: this.glowMap, color: this.accent, blending: AdditiveBlending, depthWrite: false, fog: false, opacity: 0.9 }),
-    );
-    this.halo.scale.set(26, 26, 1);
-    this.core = new Sprite(
-      new SpriteMaterial({ map: this.glowMap, color: new Color(HEX.cream), blending: AdditiveBlending, depthWrite: false, fog: false }),
-    );
-    this.core.scale.set(5, 5, 1);
-    this.pinkGlow = new Sprite(
-      new SpriteMaterial({ map: this.glowMap, color: new Color(HEX.pink), blending: AdditiveBlending, depthWrite: false, fog: false, opacity: 0.35 }),
-    );
-    this.pinkGlow.scale.set(16, 12, 1);
-    this.pinkGlow.position.set(3, -2, -1);
-    this.violetGlow = new Sprite(
-      new SpriteMaterial({ map: this.glowMap, color: new Color(HEX.violet), blending: AdditiveBlending, depthWrite: false, fog: false, opacity: 0.45 }),
-    );
-    this.violetGlow.scale.set(20, 14, 1);
-    this.violetGlow.position.set(-4, 2, -2);
-
-    this.rings = [2.4, 4.2, 6.4].map((radius, i) => {
-      const ring = new Mesh(
-        new RingGeometry(radius, radius + 0.03 + i * 0.01, 128, 1, 0, Math.PI * (1.3 + i * 0.25)),
-        new MeshBasicMaterial({ color: HEX.cream, transparent: true, opacity: 0.32 - i * 0.07, blending: AdditiveBlending, depthWrite: false, fog: false, side: DoubleSide }),
-      );
-      ring.scale.y = SPIRAL.squash + 0.15;
-      ring.rotation.z = i * 1.7;
-      return ring;
-    });
-
-    centre.add(this.violetGlow, this.pinkGlow, this.halo, this.core, ...this.rings);
+    centre.position.z = -0.6;
+    centre.add(this.rays, this.halo, this.core);
     this.centre = centre;
     this.scene.add(centre);
   }
 
-  buildDust() {
-    const positions = new Float32Array(DUST * 3);
-    for (let i = 0; i < DUST; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const r = 1.2 + Math.random() * 9;
-      positions[i * 3] = Math.cos(angle) * r;
-      positions[i * 3 + 1] = Math.sin(angle) * r * 0.7;
-      positions[i * 3 + 2] = 6 - Math.random() * 36;
-    }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(positions, 3));
-    this.dust = new Points(
-      geometry,
-      new PointsMaterial({ color: HEX.cream, size: 0.045, transparent: true, opacity: 0.55, blending: AdditiveBlending, depthWrite: false }),
-    );
-    this.scene.add(this.dust);
-  }
-
   buildCards() {
     this.cardGeometry = cardGeometry();
-    this.edgeGeometry = new PlaneGeometry(CARD_W * 1.12, CARD_H * 1.1);
+    const frameCanvas = document.createElement('canvas');
+    frameCanvas.width = CARD_SIZE.width;
+    frameCanvas.height = CARD_SIZE.height;
+    drawFrame(frameCanvas.getContext('2d'));
+    this.frameMap = new CanvasTexture(frameCanvas);
+    this.frameMap.colorSpace = SRGBColorSpace;
+    this.paper = new Color(HEX.cream);
+    this.ember = new Color(HEX.orange);
     this.cards = this.items.map((item, index) => {
       const canvas = document.createElement('canvas');
       canvas.width = CARD_SIZE.width;
@@ -208,23 +202,16 @@ export class VortexScene {
       const mesh = new Mesh(this.cardGeometry, material);
       mesh.userData.index = index;
 
+      // Frame behind the card: paper white, turning ember for the current card.
       const edge = new Mesh(
-        this.edgeGeometry,
-        new MeshBasicMaterial({
-          map: this.glowMap,
-          color: new Color(HEX[item.accent] ?? HEX.violet),
-          transparent: true,
-          opacity: 0,
-          blending: AdditiveBlending,
-          depthWrite: false,
-        }),
+        this.cardGeometry,
+        new MeshBasicMaterial({ map: this.frameMap, color: this.paper.clone(), transparent: true, side: DoubleSide }),
       );
-      edge.position.z = -0.25;
-      edge.scale.set(1.5, 1.35, 1);
+      edge.position.z = -0.004;
 
       const group = new Group();
       group.add(edge, mesh);
-      this.scene.add(group);
+      this.ring.add(group);
 
       const card = { group, mesh, edge, material, texture, ctx, hover: 0, image: null };
       this.loadPhoto(card, item, variant);
@@ -296,13 +283,15 @@ export class VortexScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75));
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
-    // Narrow screens: pull the spiral towards the middle and shrink the cards so they stay in view.
-    this.layout = Math.min(1, Math.max(0.24, (width / height) / 1.7));
-    this.cardScale = mobile ? 0.64 : Math.max(0.8, this.layout);
-    // Wide screens: step back a little and shift the whole picture right, clear of the headline.
+    // Narrow screens: step back and shrink the ring so it stays in view.
+    // Wide screens: shift the picture right, clear of the text on the left.
     const wide = width >= 1024;
-    this.cameraZ = wide ? 8.6 : mobile ? 8.4 : 7.5;
-    if (wide) this.camera.setViewOffset(width, height, -width * 0.08, 0, width, height);
+    const scale = mobile ? 0.66 : Math.min(1, Math.max(0.75, width / height / 1.6));
+    this.ring.scale.setScalar(scale);
+    this.centre.scale.setScalar(Math.max(0.7, scale));
+    this.cameraZ = mobile ? 10.5 : 9;
+    if (wide) this.camera.setViewOffset(width, height, -width * 0.19, height * 0.02, width, height);
+    else if (mobile) this.camera.setViewOffset(width, height, -width * 0.14, 0, width, height);
     else this.camera.clearViewOffset();
     this.camera.position.z = this.cameraZ;
     this.camera.updateProjectionMatrix();
@@ -326,6 +315,8 @@ export class VortexScene {
       object.geometry?.dispose();
     });
     this.glowMap.dispose();
+    this.frameMap.dispose();
+    this.raysMap.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }
@@ -371,7 +362,7 @@ export class VortexScene {
     const hits = this.raycaster.intersectObjects(this.meshes, false);
     for (const hit of hits) {
       const { index } = hit.object.userData;
-      if (this.cards[index].material.opacity > 0.4) return index;
+      if (this.cards[index].material.opacity > 0.3) return index;
     }
     return -1;
   }
@@ -399,8 +390,6 @@ export class VortexScene {
     const ease = (rate) => 1 - Math.exp(-dt * rate);
     this.progress += (this.target - this.progress) * ease(this.reducedMotion ? 30 : 5);
     this.dimAmount += ((this.dimmed ? 1 : 0) - this.dimAmount) * ease(8);
-    this.accent.lerp(this.accentTarget, ease(4));
-    this.halo.material.color.copy(this.accent);
 
     if (this.pointerDirty && !this.dimmed) {
       this.pointerDirty = false;
@@ -409,53 +398,34 @@ export class VortexScene {
 
     const drift = this.reducedMotion ? 0 : 1;
     const t = this.time;
-    const layout = this.layout;
-    const scale = this.cardScale ?? 1;
+    const total = this.cards.length;
 
-    for (let i = 0; i < this.cards.length; i += 1) {
+    for (let i = 0; i < total; i += 1) {
       const card = this.cards[i];
-      const place = cardPlacement(i, this.progress);
+      const place = ringPlacement(i, this.progress, total);
       card.hover += ((i === this.hovered ? 1 : 0) - card.hover) * ease(10);
       const h = card.hover;
-      const front = Math.max(0, 1 - Math.abs(i - this.progress)); // 1 for the card in front
+      const keep = 1 - h; // hovered cards straighten up to face the viewer
 
-      card.group.position.set(
-        place.x * layout,
-        place.y + Math.sin(t * 0.8 + i * 1.3) * 0.05 * drift,
-        place.z + h * 0.6,
-      );
-      card.group.rotation.set(Math.sin(t * 0.6 + i) * 0.03 * drift, place.rotY * (1 - h), place.rotZ * (1 - h));
-      card.group.scale.setScalar(scale * (1 + h * 0.05));
+      card.group.position.set(place.x, place.y + Math.sin(t * 0.7 + i * 1.3) * 0.04 * drift, place.z + h * 0.6);
+      card.group.rotation.set(place.rotX * keep, place.rotY * keep, place.rotZ * keep);
+      card.group.scale.setScalar(place.scale * (1 + h * 0.06));
       card.material.opacity = place.opacity * (1 - this.dimAmount * 0.75);
-      card.group.visible = place.opacity > 0.01;
-      card.edge.material.opacity = (0.18 + front * 0.35 + h * 0.5) * place.opacity * (1 - this.dimAmount);
+      card.edge.material.opacity = card.material.opacity;
+      card.edge.material.color.copy(this.paper).lerp(this.ember, Math.max(place.emphasis, h));
     }
 
-    // Centre: slow turning rings and a soft pulse.
-    this.rings.forEach((ring, i) => {
-      ring.rotation.z += dt * (0.05 + i * 0.03) * (i % 2 ? -1 : 1) * (drift || 0.2);
-    });
-    const pulse = 1 + Math.sin(t * 1.4) * 0.04 * drift;
-    this.halo.scale.set(26 * pulse, 26 * pulse, 1);
+    // The light: rays turn slowly, the halo breathes.
+    this.rays.material.rotation += dt * 0.04 * (drift || 0.25);
 
-    // Dust drifts towards the viewer and wraps round.
-    if (drift) {
-      const positions = this.dust.geometry.attributes.position;
-      for (let i = 0; i < DUST; i += 1) {
-        let z = positions.getZ(i) + dt * 1.2;
-        if (z > 7) z -= 36;
-        positions.setZ(i, z);
-      }
-      positions.needsUpdate = true;
-    }
-    this.dust.rotation.z += dt * 0.02 * drift;
+    this.ring.rotation.z = Math.sin(t * 0.25) * 0.02 * drift;
 
     // Gentle camera parallax with the pointer (desktop only).
     if (drift && this.pointer.x < 5) {
-      this.camera.position.x += (this.pointer.x * 0.35 - this.camera.position.x) * ease(3);
+      this.camera.position.x += (this.pointer.x * 0.3 - this.camera.position.x) * ease(3);
       this.camera.position.y += (this.pointer.y * 0.2 - this.camera.position.y) * ease(3);
     }
-    this.camera.lookAt(0, 0, -12);
+    this.camera.lookAt(0, 0, 0);
 
     this.positionLabel();
   }
@@ -468,7 +438,7 @@ export class VortexScene {
       return;
     }
     const { group } = this.cards[this.hovered];
-    this.projected.set(0, (CARD_H / 2) * group.scale.y + 0.25, 0).applyMatrix4(group.matrixWorld).project(this.camera);
+    this.projected.set(0, CARD_H / 2 + 0.2, 0).applyMatrix4(group.matrixWorld).project(this.camera);
     const rect = this.canvas.getBoundingClientRect();
     const x = ((this.projected.x + 1) / 2) * rect.width;
     const y = ((1 - this.projected.y) / 2) * rect.height;

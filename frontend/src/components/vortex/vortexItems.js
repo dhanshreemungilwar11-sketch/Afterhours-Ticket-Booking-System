@@ -10,18 +10,22 @@ import { CATEGORIES, categoryMeta } from '../../utils/categories';
 
 const COPY = {
   concert: {
+    kinds: 'Concerts, gigs, live sets',
     lines: ['Big stage nights', 'Crowds that sing along', 'Jazz after dark'],
     description: 'Concerts, gigs and live sets across the city. Pick a night, choose your seats and keep every ticket in My bookings.',
   },
   conference: {
+    kinds: 'Talks, meetups, summits',
     lines: ['Talks worth the trip', 'Ideas on the mic', 'Learn from the stage'],
     description: 'Talks, meetups and summits where you learn something new and meet the people building it.',
   },
   sports: {
+    kinds: 'Finals, league nights, races',
     lines: ['Floodlit finals', 'Match day', 'Race day'],
     description: 'Finals, league nights and races, with seats close to the action.',
   },
   theatre: {
+    kinds: 'Plays, dance, stage shows',
     lines: ['Curtain up', 'Live on stage', 'Sets, lights, drama'],
     description: 'Plays, dance and stage shows, from the classics to new local writing.',
   },
@@ -47,6 +51,7 @@ export function buildVortexItems(count = 12, photoWidth = 900) {
         accent: meta.accent,
         line: COPY[value].lines[round % COPY[value].lines.length],
         description: COPY[value].description,
+        kinds: COPY[value].kinds,
         photo: unsplash(photo.id, photoWidth),
         alt: photo.alt,
         href: `/events?category=${value}`,
