@@ -40,17 +40,8 @@ export function dateParts(iso) {
   };
 }
 
-export const CATEGORIES = [
-  { value: 'concert', label: 'Concerts' },
-  { value: 'conference', label: 'Conferences' },
-  { value: 'sports', label: 'Sports' },
-  { value: 'theatre', label: 'Theatre' },
-];
-
-export function categoryLabel(value) {
-  const match = CATEGORIES.find((c) => c.value === value);
-  return match ? match.label.replace(/s$/, '') : value;
-}
+// Category labels live in ./categories.js; re-exported here for existing imports.
+export { CATEGORIES, categoryLabel } from './categories';
 
 /** Joins class names, skipping falsy values. Keeps JSX conditionals readable. */
 export function cn(...classes) {

@@ -1,47 +1,80 @@
 @import 'tailwindcss';
 
 /*
-  AFTERHOURS design tokens
-  ------------------------
-  midnight  page background (deep blue-charcoal, the venue after dark)
-  dusk      raised surfaces on the dark page (panels, inputs, nav)
-  ivory     the ticket: cards and booking surfaces are printed tickets
-  ink       text printed on ivory
-  flare     the one accent: stage light orange, used for actions only
-  smoke     secondary text on dark
+  AFTERHOURS design system: "The City Is Your Playground."
+
+  VOICE   energetic and youthful, but edited: one loud moment per section, calm UI around it.
+  IDEA    a festival poster wall at night: oversized type, real photos, colour blocks.
+  COLOUR  ink and cream alternate section by section (never all-dark, never all-white).
+          orange = primary action, lime = highlight / available, pink + violet = categories and accents.
+          Gradients only on hero / CTA surfaces.
+  TYPE    Unbounded (wide, heavy) for display, uppercase only in hero and section headings;
+          Onest for everything else. Highlighted words change colour, never weight or style.
+  LAYOUT  full-bleed colour bands, content up to 1280px, left-aligned text, photo-led cards.
+
+  Contrast notes: orange, lime and pink carry INK text (white on them fails WCAG);
+  violet carries white text.
 */
+
 @theme {
-  --color-midnight: #171a24;
-  --color-midnight-deep: #12141c;
-  --color-dusk: #222636;
-  --color-dusk-line: #31364a;
-  --color-ivory: #f4ede0;
-  --color-ivory-dim: #e6dccb;
-  --color-ink: #1d1b22;
-  --color-ink-soft: #5b5663;
-  --color-flare: #ff5a1f;
-  --color-flare-hot: #ff7a45;
-  --color-smoke: #9aa0b2;
-  --color-go: #46c08a;
+  /* Brand palette (from the brief) */
+  --color-ink: #111126;
+  --color-violet: #7357ff;
+  --color-pink: #ff4f8b;
+  --color-orange: #ff713b;
+  --color-lime: #c8f169;
+  --color-cream: #f5f0e8;
+
+  /* Supporting shades */
+  --color-ink-raised: #1c1c3a; /* cards / panels on ink */
+  --color-ink-line: #2e2c55; /* borders on ink */
+  --color-ink-muted: #a9a6c9; /* secondary text on ink */
+  --color-cream-deep: #eae2d4; /* panels on cream */
+  --color-cream-line: #ddd3c2; /* borders on cream */
+  --color-ink-soft: #4a4766; /* secondary text on cream */
+  --color-orange-hot: #ff8a5c;
+  --color-violet-deep: #5a3ee6;
+  --color-danger: #ff5a5f;
+  --color-warning: #f2ac3a;
+
+  /*
+    Legacy names used by pages that are rebuilt in phases 3–6. They point at the new palette
+    so every page already looks consistent; they are removed once nothing uses them.
+  */
+  --color-midnight: #111126;
+  --color-midnight-deep: #0d0d20;
+  --color-dusk: #1c1c3a;
+  --color-dusk-line: #2e2c55;
+  --color-ivory: #f5f0e8;
+  --color-ivory-dim: #eae2d4;
+  --color-flare: #ff713b;
+  --color-flare-hot: #ff8a5c;
+  --color-smoke: #a9a6c9;
+  --color-go: #c8f169;
   --color-amber: #f2ac3a;
-  --color-stop: #ef5d5d;
+  --color-stop: #ff5a5f;
 
-  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
-  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-display: 'Unbounded Variable', 'Arial Black', sans-serif;
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
 
-  --radius-ticket: 14px;
+  --radius-card: 22px;
+  --radius-ticket: 22px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
-    background: var(--color-midnight);
-    color: var(--color-ivory);
+    background: var(--color-ink);
+    color: var(--color-cream);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 88px;
   }
 
   body {
     min-height: 100vh;
+    overflow-x: clip;
   }
 
   h1,
@@ -49,32 +82,54 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 800;
-    line-height: 0.95;
-    letter-spacing: 0.005em;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
-  /* One clear, consistent focus ring for keyboard users everywhere. */
   :focus-visible {
-    outline: 2px solid var(--color-flare);
+    outline: 3px solid var(--color-lime);
     outline-offset: 3px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
 
   ::selection {
-    background: var(--color-flare);
+    background: var(--color-lime);
     color: var(--color-ink);
   }
 }
 
 @layer components {
-  /*
-    The ticket: an ivory card with two half-circle notches cut out where the
-    stub tears off. --notch-at sets how far down the notches sit.
-  */
+  /* Display heading scale. Fluid, so long words never overflow a phone screen. */
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(2.6rem, 8.2vw, 7.4rem);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+  .display-lg {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 5.2vw, 4.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .display-md {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+
+  /* Legacy ticket shape, still used by booking components until phase 4. */
   .ticket {
     --notch-at: 62%;
     position: relative;
-    background: var(--color-ivory);
+    background: var(--color-cream);
     color: var(--color-ink);
     border-radius: var(--radius-ticket);
     -webkit-mask:
@@ -84,48 +139,80 @@
       radial-gradient(circle 11px at 0 var(--notch-at), transparent 98%, #000) left / 51% 100% no-repeat,
       radial-gradient(circle 11px at 100% var(--notch-at), transparent 98%, #000) right / 51% 100% no-repeat;
   }
-
-  /* Dashed tear line that runs between the two notches. */
   .tear-line {
     border-top: 2px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
   }
 
   .field {
     width: 100%;
-    border-radius: 10px;
-    border: 1px solid var(--color-dusk-line);
-    background: var(--color-midnight-deep);
-    color: var(--color-ivory);
-    padding: 0.7rem 0.9rem;
-    font-size: 0.95rem;
-    transition: border-color 120ms ease;
+    border-radius: 14px;
+    border: 1.5px solid var(--color-ink-line);
+    background: var(--color-ink);
+    color: var(--color-cream);
+    padding: 0.75rem 0.95rem;
+    font-size: 1rem;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
   }
   .field::placeholder {
-    color: color-mix(in srgb, var(--color-smoke) 70%, transparent);
+    color: color-mix(in srgb, var(--color-ink-muted) 75%, transparent);
   }
   .field:focus-visible {
     outline: none;
-    border-color: var(--color-flare);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-flare) 25%, transparent);
+    border-color: var(--color-lime);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-lime) 22%, transparent);
   }
   .field[aria-invalid='true'] {
-    border-color: var(--color-stop);
+    border-color: var(--color-danger);
   }
-  /* Native date pickers default to a light icon; make it visible on dark. */
   .field::-webkit-calendar-picker-indicator {
-    filter: invert(0.8);
+    filter: invert(0.85);
+  }
+
+  /* Inputs placed on cream sections */
+  .field-light {
+    background: #fffdf8;
+    color: var(--color-ink);
+    border-color: var(--color-cream-line);
+  }
+  .field-light::placeholder {
+    color: color-mix(in srgb, var(--color-ink-soft) 70%, transparent);
+  }
+  .field-light:focus-visible {
+    border-color: var(--color-violet);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-violet) 20%, transparent);
+  }
+  .field-light::-webkit-calendar-picker-indicator {
+    filter: none;
+  }
+
+  /* Image that zooms when its .group parent is hovered */
+  .zoom-on-hover {
+    transition: transform 700ms var(--ease-out-expo);
+  }
+  .group:hover .zoom-on-hover,
+  .group:focus-within .zoom-on-hover {
+    transform: scale(1.06);
   }
 }
 
-/* The one orchestrated motion moment: hero tickets dealt onto the table. */
-@keyframes deal-in {
+@keyframes marquee {
   from {
-    opacity: 0;
-    transform: translateY(40px) rotate(var(--rest-rotate, 0deg)) scale(0.96);
+    transform: translateX(0);
   }
   to {
-    opacity: 1;
-    transform: translateY(0) rotate(var(--rest-rotate, 0deg)) scale(1);
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) rotate(6deg);
   }
 }
 
@@ -147,7 +234,7 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--color-dusk) 25%, var(--color-dusk-line) 50%, var(--color-dusk) 75%);
+  background: linear-gradient(90deg, var(--color-ink-raised) 25%, var(--color-ink-line) 50%, var(--color-ink-raised) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
