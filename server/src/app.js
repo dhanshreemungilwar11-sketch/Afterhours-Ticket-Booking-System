@@ -7,8 +7,11 @@ const helmet = require('helmet');
 const cors = require('cors');
 const config = require('./config/environment');
 const healthRoutes = require('./routes/health.routes');
+const authRoutes = require('./routes/auth.routes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
+/** Builds a fresh app. Options exist so tests can, e.g., use a tighter rate limit. */
+function createApp({ authRateLimit = config.authRateLimit } = {}) {
 const app = express();
 
 app.disable('x-powered-by');
@@ -24,8 +27,14 @@ app.use(
 app.use(express.json({ limit: '10kb' }));
 
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes({ rateLimit: authRateLimit }));
 
 app.use(notFoundHandler);
 app.use(errorHandler);
+return app;
+}
+
+const app = createApp();
 
 module.exports = app;
+module.exports.createApp = createApp;
