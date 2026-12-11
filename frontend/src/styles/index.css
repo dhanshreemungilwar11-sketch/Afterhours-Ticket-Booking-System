@@ -5,37 +5,37 @@
 
   IDEA    the city after dark: true black, warm paper-white type, and light used sparingly,
           like a lit sign on a dark street. Lots of black space; one loud moment per screen.
-  COLOUR  black + paper-white for almost everything. Ember (orange-red) is the one action colour.
-          Category colours (rose, ultraviolet, floodlight lime, ember) appear only as thin frames,
-          dots and small chips, never as big blocks.
+  COLOUR  black + warm ivory for almost everything, with warm hairlines. Burnt vermilion is the
+          one action colour. Category and status colours are muted (dusty rose, lavender, sage,
+          ochre) and appear only as small dots, text and thin frames, never as big blocks.
   TYPE    Big Shoulders Display (tall, narrow, city-signage) for headlines, uppercase only in the
           largest sizes; Onest for everything else.
   LAYOUT  generous spacing, content up to 1280px, left-aligned text, photo-led cards.
 
   Contrast notes: ember, rose and lime carry BLACK text; ultraviolet carries white text.
-  Muted text (#A39D93) on black is 7.6:1.
+  Muted text (#9A9389) on black is 7.1:1.
 */
 
 @theme {
   /* Core */
   --color-ink: #000000; /* page background */
-  --color-cream: #f2ece2; /* paper white: text on black */
-  --color-orange: #ff5a36; /* ember: primary action */
-  --color-pink: #ff5c8a; /* rose: Music */
-  --color-violet: #8b7bff; /* ultraviolet: Conferences */
-  --color-lime: #d3f25c; /* floodlight: Sports, focus rings */
+  --color-cream: #ede6da; /* paper white: text on black */
+  --color-orange: #e4572e; /* ember: primary action */
+  --color-pink: #d9677c; /* rose: Music */
+  --color-violet: #9890e0; /* ultraviolet: Conferences */
+  --color-lime: #c5d49a; /* floodlight: Sports, focus rings */
 
   /* Supporting shades */
-  --color-ink-raised: #111111; /* cards / panels on black */
-  --color-ink-line: #262626; /* borders on black */
-  --color-ink-muted: #a39d93; /* secondary text on black */
-  --color-cream-deep: #e6ded0; /* panels on paper */
+  --color-ink-raised: #0f0e0d; /* cards / panels on black */
+  --color-ink-line: #26231f; /* borders on black */
+  --color-ink-muted: #9a9389; /* secondary text on black */
+  --color-cream-deep: #e2d9ca; /* panels on paper */
   --color-cream-line: #d6ccbb; /* borders on paper */
   --color-ink-soft: #57524a; /* secondary text on paper */
-  --color-orange-hot: #ff7a5c;
-  --color-violet-deep: #6a57f0;
-  --color-danger: #ff5a5f;
-  --color-warning: #f2ac3a;
+  --color-orange-hot: #ef6f4b;
+  --color-violet-deep: #7a70cc;
+  --color-danger: #d9614f;
+  --color-warning: #d9a05b;
 
   /*
     Legacy names used by pages that are rebuilt in later phases. They point at the new palette
@@ -43,16 +43,16 @@
   */
   --color-midnight: #000000;
   --color-midnight-deep: #000000;
-  --color-dusk: #111111;
-  --color-dusk-line: #262626;
-  --color-ivory: #f2ece2;
-  --color-ivory-dim: #e6ded0;
-  --color-flare: #ff5a36;
-  --color-flare-hot: #ff7a5c;
-  --color-smoke: #a39d93;
-  --color-go: #d3f25c;
-  --color-amber: #f2ac3a;
-  --color-stop: #ff5a5f;
+  --color-dusk: #0f0e0d;
+  --color-dusk-line: #26231f;
+  --color-ivory: #ede6da;
+  --color-ivory-dim: #e2d9ca;
+  --color-flare: #e4572e;
+  --color-flare-hot: #ef6f4b;
+  --color-smoke: #9a9389;
+  --color-go: #c5d49a;
+  --color-amber: #d9a05b;
+  --color-stop: #d9614f;
 
   --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
   --font-sans: 'Onest Variable', system-ui, sans-serif;

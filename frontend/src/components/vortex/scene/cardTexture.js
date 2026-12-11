@@ -16,10 +16,10 @@ const DISPLAY = '"Big Shoulders Display Variable", "Arial Narrow", sans-serif';
 const TEXT = '"Onest Variable", system-ui, sans-serif';
 
 export const FRAME_COLOURS = {
-  red: { fill: '#D9262C', ink: '#FFFFFF' },
-  cream: { fill: '#EEE7DA', ink: '#0B0B0B' },
-  ember: { fill: '#FF5A36', ink: '#0B0B0B' },
-  sand: { fill: '#C9BC9F', ink: '#0B0B0B' },
+  red: { fill: '#C22F2B', ink: '#FFFFFF' },
+  cream: { fill: '#EDE6DA', ink: '#0B0B0B' },
+  ember: { fill: '#E4572E', ink: '#0B0B0B' },
+  sand: { fill: '#C2B497', ink: '#0B0B0B' },
 };
 
 function roundedRect(ctx, x, y, w, h, r) {

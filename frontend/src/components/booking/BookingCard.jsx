@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { canCancel, hasEventStarted } from '../../utils/bookingRules';
 import { formatDate, formatDateTime, formatPrice } from '../../utils/format';
 import { cn } from '../../utils/format';
-import EventArt from '../events/EventArt';
+import EventImage from '../events/EventImage';
 import StatusBadge from '../ui/StatusBadge';
 import Button from '../ui/Button';
 
@@ -28,7 +28,7 @@ export default function BookingCard({ booking, onCancel }) {
       aria-label={`Booking ${booking.bookingRef} for ${booking.event.name}`}
     >
       <div className="h-28 shrink-0 sm:h-auto sm:w-40">
-        <EventArt event={booking.event} className={cn('size-full', cancelled && 'grayscale')} />
+        <EventImage event={booking.event} width={600} decorative className="size-full" imgClassName={cn(cancelled && 'grayscale')} />
       </div>
 
       <div className="flex-1 p-5">

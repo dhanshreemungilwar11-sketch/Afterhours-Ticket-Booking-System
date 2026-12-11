@@ -13,7 +13,7 @@ export default function EventGrid({ events, loading, error, onRetry, onBook, emp
   }
 
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy={loading}>
+    <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3" aria-busy={loading}>
       {events.map((event) => (
         <li key={event.id} className={loading ? 'flex opacity-60 transition-opacity' : 'flex transition-opacity'}>
           <EventCard event={event} onBook={onBook} />

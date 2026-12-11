@@ -3,7 +3,7 @@ import { ArrowLeft, CalendarDays, Clock, MapPin, Tag, Users } from 'lucide-react
 import { useApi } from '../hooks/useApi';
 import { getEvent } from '../services/eventService';
 import { categoryLabel, formatDate, formatPrice, formatTime } from '../utils/format';
-import EventArt from '../components/events/EventArt';
+import EventImage from '../components/events/EventImage';
 import AvailabilityBadge from '../components/events/AvailabilityBadge';
 import BookingPanel from '../components/booking/BookingPanel';
 import ErrorState from '../components/ui/ErrorState';
@@ -52,15 +52,15 @@ export default function EventDetailsPage() {
         <ArrowLeft size={16} aria-hidden="true" /> All events
       </Link>
 
-      <div className="relative mt-4 h-56 overflow-hidden rounded-[20px] sm:h-80">
-        <EventArt event={event} className="absolute inset-0 size-full" />
+      <div className="relative mt-4 h-64 overflow-hidden rounded-[12px] sm:h-[26rem]">
+        <EventImage event={event} width={1800} priority className="size-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/30 to-transparent" />
       </div>
 
       <div className="relative -mt-20 grid gap-10 lg:grid-cols-[1fr_400px] lg:gap-14">
         <div className="pt-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-ivory px-3 py-1 text-sm font-medium text-ink">{categoryLabel(event.category)}</span>
+            <span className="text-sm font-medium text-cream/85">{categoryLabel(event.category)}</span>
             <AvailabilityBadge event={event} surface="dark" />
           </div>
           <h1 className="mt-4 display-lg">{event.name}</h1>
