@@ -1,10 +1,11 @@
 # AFTERHOURS API (server)
 
-Node.js + Express + MySQL backend for AFTERHOURS. Endpoint reference: [docs/API_CONTRACT.md](../docs/API_CONTRACT.md).
+Node.js + Express + **TypeScript** (strict) + MySQL backend for AFTERHOURS.
+Endpoint reference: [docs/API_CONTRACT.md](../docs/API_CONTRACT.md).
 
 ## Set up MySQL (once)
 
-You need MySQL 8.0 or newer running locally.
+You need MySQL 8.0 or newer running locally. The templates assume `localhost:3307` and the user `afterhours_user`.
 
 1. Open `database/setup.sql` and replace `CHANGE_ME` with a password of your choice.
 2. Run it as the MySQL root user:
@@ -14,7 +15,12 @@ You need MySQL 8.0 or newer running locally.
    ```
 
    This creates two databases, `afterhours` (development) and `afterhours_test` (tests only), plus a user
-   `afterhours_user` that can only touch those two databases.
+   `afterhours_user` that can only touch those two databases. Already set up by hand? Check the user has
+   `SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, REFERENCES` on both.
+
+**The two databases never mix.** `.env` is read in development, `.env.test` only by the tests. Tests refuse a
+database whose name doesn't end in `_test`, and development / production refuse one that does
+(`src/config/databaseSeparation.ts`).
 
 ## Configure and run
 
@@ -38,8 +44,10 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 | Script | Does |
 |---|---|
-| `npm start` | Start the API |
-| `npm run dev` | Start with auto-restart on file changes |
+| `npm run dev` | Run the TypeScript source with auto-restart (tsx) |
+| `npm run build` | Compile `src/` to `dist/` |
+| `npm start` | Run the compiled API from `dist/` |
+| `npm run typecheck` | Strict type-check of source, scripts and tests, no output |
 | `npm run db:init` | Create missing tables (`-- --reset` drops and recreates them; refused in production) |
 | `npm run db:seed` | Create the first admin from `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` (`-- --sample-events` adds demo events) |
 | `npm test` | Run all tests against `afterhours_test` |
@@ -63,6 +71,9 @@ route → validate → authenticate → authorize → controller → service →
 
 Express 5 forwards errors from `async` handlers to the error handler by itself, so there is no `asyncHandler`
 wrapper.
+
+Shared shapes live in `src/types/models.ts` (`Event`, `Booking`, `PublicUser`, ...). Each repository has a row
+interface for its table and maps rows to those types, so snake_case never leaks past the repository layer.
 
 ## The database
 
@@ -95,7 +106,7 @@ When the first commits (seats now 0), the second continues, reads 0, and is refu
 Only that event's row is locked, so bookings for other events don't wait.
 
 **All or nothing.** Inside the same transaction the service inserts the booking and then decrements the seats.
-`withTransaction()` in `src/config/database.js` commits only if everything succeeded, otherwise it rolls back, so
+`withTransaction()` in `src/config/database.ts` commits only if everything succeeded, otherwise it rolls back, so
 there can never be a booking without its seats taken, or seats taken without a booking. The rollback test forces
 the seat update to fail after the insert and checks that no booking remains.
 

@@ -6,6 +6,7 @@ workspace used to build the project:
 | | |
 |---|---|
 | Node.js | v22.23.5 |
+| Backend language | TypeScript 6.0 (strict), run by ts-jest |
 | Database | MySQL 8.0.46 (Ubuntu package), separate `afterhours_test` database |
 | Backend runner | Jest 30 + Supertest, `--runInBand` |
 | Frontend runner | Vitest 5 + React Testing Library (jsdom) |
@@ -16,10 +17,10 @@ To reproduce, see [Running the tests](#running-the-tests). Numbers will be the s
 
 | Suite | Files | Tests | Passed | Failed | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|---|---|---|---|
-| Backend (`server/`) | 15 | 175 | 175 | 0 | 96.56% | 78.83% | 100% | 97.70% |
+| Backend (`server/`) | 17 | 195 | 195 | 0 | 96.33% | 78.81% | 100% | 98.00% |
 | Frontend (`frontend/`) | 11 | 87 | 87 | 0 | 83.10% | 76.31% | 83.55% | 86.64% |
 
-ESLint: no errors in `server/`.
+ESLint and `tsc --noEmit` (strict): no errors in `server/`.
 
 ## Backend tests by file
 
@@ -28,21 +29,23 @@ is emptied before each test. The test config refuses to start unless the databas
 
 | File | Tests | What it proves |
 |---|---|---|
-| `integration/schema.test.js` | 11 | The database itself rejects bad data: duplicate email / event code, unknown category, negative price, available > total seats, seats below zero, zero tickets, missing foreign keys, hard delete of a booked event, cancelled without `cancelled_at` |
-| `integration/health.test.js` | 4 | Health check reports DB status without leaking config; 404 and bad-JSON envelope; security headers |
-| `integration/seed.test.js` | 7 | Admin bootstrap from env values only, idempotent, refuses weak/missing details; sample events only once |
-| `unit/pricing.test.js` | 7 | Totals without floating-point error (0.1 × 3 = 0.3, 333.33 × 3 = 999.99); booking reference format |
-| `auth/register.test.js` | 14 | Customer by default, role in body ignored, bcrypt hash stored, JWT claims, email normalised, duplicate 409, 7 invalid inputs → 422 |
-| `auth/login.test.js` | 6 | Token + safe user, admin role, case-insensitive email, identical 401 for wrong password and unknown email |
-| `auth/authorization.test.js` | 10 | Missing / malformed / wrong-secret / garbage / expired / orphaned tokens → 401; customers → 403; DB role beats a stale token role |
-| `auth/rateLimit.test.js` | 1 | 429 after the configured number of login attempts |
-| `events/listEvents.test.js` | 19 | Upcoming only, soonest first, deleted hidden, field shape, pagination + validation, `includePast` admin-only, get one (past allowed, 404s) |
-| `events/searchEvents.test.js` | 17 | Name, venue, category, date range (days and exact times), price range, combined filters, pagination, every validation error, SQL injection and LIKE wildcards treated as text |
-| `events/manageEvents.test.js` | 41 | Create / update / delete / add-seats: admin-only, mass assignment ignored, duplicate codes, 13 invalid create inputs, seats refused on update, booking prices unchanged by edits, no edits after start, soft delete policy, add-seats validation |
-| `bookings/bookTickets.test.js` | 19 | Confirmed booking shape, seats taken, server-side total ignoring client totals, userId in body ignored, 8 invalid ticket values change nothing, over-capacity / sold out / started / unknown / deleted |
-| `bookings/concurrency.test.js` | 3 | **10 parallel requests for 5 seats → exactly 5 succeed**; 3 × 3 tickets for 5 seats → exactly 1; **rollback** when the seat update fails after the booking insert |
-| `bookings/myBookings.test.js` | 4 | Only my bookings, newest first, with event details; cancelled and deleted-event history kept |
-| `bookings/cancelBooking.test.js` | 12 | Seats returned, row kept, other users and admins refused, no double cancel, no cancel after start, **two parallel cancels return seats once**, cancel racing new bookings keeps `available + booked = total` |
+| `integration/schema.test.ts` | 11 | The database itself rejects bad data: duplicate email / event code, unknown category, negative price, available > total seats, seats below zero, zero tickets, missing foreign keys, hard delete of a booked event, cancelled without `cancelled_at` |
+| `integration/health.test.ts` | 4 | Health check reports DB status without leaking config; 404 and bad-JSON envelope; security headers |
+| `integration/seed.test.ts` | 7 | Admin bootstrap from env values only, idempotent, refuses weak/missing details; sample events only once |
+| `integration/frontendContract.test.ts` | 13 | Every API call in `frontend/src/services` (12) reaches a real backend route and answers in the envelope. Renaming one backend route made it fail, so it catches drift |
+| `unit/databaseSeparation.test.ts` | 7 | Tests only run against a `_test` database; development and production refuse one, so the two never overlap |
+| `unit/pricing.test.ts` | 7 | Totals without floating-point error (0.1 × 3 = 0.3, 333.33 × 3 = 999.99); booking reference format |
+| `auth/register.test.ts` | 14 | Customer by default, role in body ignored, bcrypt hash stored, JWT claims, email normalised, duplicate 409, 7 invalid inputs → 422 |
+| `auth/login.test.ts` | 6 | Token + safe user, admin role, case-insensitive email, identical 401 for wrong password and unknown email |
+| `auth/authorization.test.ts` | 10 | Missing / malformed / wrong-secret / garbage / expired / orphaned tokens → 401; customers → 403; DB role beats a stale token role |
+| `auth/rateLimit.test.ts` | 1 | 429 after the configured number of login attempts |
+| `events/listEvents.test.ts` | 19 | Upcoming only, soonest first, deleted hidden, field shape, pagination + validation, `includePast` admin-only, get one (past allowed, 404s) |
+| `events/searchEvents.test.ts` | 17 | Name, venue, category, date range (days and exact times), price range, combined filters, pagination, every validation error, SQL injection and LIKE wildcards treated as text |
+| `events/manageEvents.test.ts` | 41 | Create / update / delete / add-seats: admin-only, mass assignment ignored, duplicate codes, 13 invalid create inputs, seats refused on update, booking prices unchanged by edits, no edits after start, soft delete policy, add-seats validation |
+| `bookings/bookTickets.test.ts` | 19 | Confirmed booking shape, seats taken, server-side total ignoring client totals, userId in body ignored, 8 invalid ticket values change nothing, over-capacity / sold out / started / unknown / deleted |
+| `bookings/concurrency.test.ts` | 3 | **10 parallel requests for 5 seats → exactly 5 succeed**; 3 × 3 tickets for 5 seats → exactly 1; **rollback** when the seat update fails after the booking insert |
+| `bookings/myBookings.test.ts` | 4 | Only my bookings, newest first, with event details; cancelled and deleted-event history kept |
+| `bookings/cancelBooking.test.ts` | 12 | Seats returned, row kept, other users and admins refused, no double cancel, no cancel after start, **two parallel cancels return seats once**, cancel racing new bookings keeps `available + booked = total` |
 
 ### Checking the concurrency test really tests the lock
 
@@ -81,7 +84,9 @@ same contract as the API.
 ## End-to-end check against the real backend
 
 The frontend was run with `VITE_API_MODE=live` against the API on a freshly seeded MySQL database, and driven
-through these flows in Chromium (Playwright script, not part of the committed suites):
+through these flows in Chromium (Playwright script, not part of the committed suites). It was run twice: once
+against the original JavaScript backend and again against the compiled TypeScript build (`npm run build && npm start`),
+with identical results:
 
 | Flow | Result |
 |---|---|
@@ -111,6 +116,13 @@ cd frontend
 npm install
 npm test                            # or: npm run test:coverage
 ```
+
+## TypeScript migration
+
+The backend was first written in JavaScript, then moved to strict TypeScript without changing behaviour.
+The order was: toolchain, then the tests, then the source and database scripts. All 175 tests that existed at the
+time passed after every step, with `tsc` and ESLint clean. The new rules added afterwards (database separation,
+contract check) went through red → green as usual.
 
 ## Not covered
 

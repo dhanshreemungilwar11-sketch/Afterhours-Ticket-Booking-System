@@ -8,8 +8,8 @@ tickets and cancel them before the event starts. Administrators create, edit and
 | | |
 |---|---|
 | Frontend | React 19, Vite, Tailwind CSS 4, React Router, Axios |
-| Backend | Node.js, Express 5, MySQL 8 (mysql2), JWT, bcrypt, express-validator |
-| Tests | Backend: Jest + Supertest on real MySQL (175 tests). Frontend: Vitest + React Testing Library (87 tests) |
+| Backend | Node.js, Express 5, **TypeScript** (strict), MySQL 8 (mysql2), JWT, bcrypt, express-validator |
+| Tests | Backend: Jest + ts-jest + Supertest on real MySQL (195 tests). Frontend: Vitest + React Testing Library (87 tests) |
 
 ---
 
@@ -97,9 +97,9 @@ Express ── routes → validate → authenticate → authorize → controller
 afterhours/
 ├── frontend/            React app            → frontend/README.md
 │   └── src/ components, pages, hooks, services (+ mock), context, routes, utils, __tests__
-├── server/              Express API          → server/README.md
-│   ├── src/ config, routes, validators, middleware, controllers, services, repositories, utils
-│   ├── database/ schema.sql, setup.sql, init.js, seed.js
+├── server/              Express API (TypeScript) → server/README.md
+│   ├── src/ config, routes, validators, middleware, controllers, services, repositories, utils, types
+│   ├── database/ schema.sql, setup.sql, init.ts, seed.ts
 │   └── tests/ unit, auth, events, bookings, integration, helpers
 ├── docs/
 │   ├── API_CONTRACT.md            every endpoint, request, response and error
@@ -137,7 +137,8 @@ Full DDL: [server/database/schema.sql](server/database/schema.sql).
 
 ### Prerequisites
 - Node.js 20 or newer
-- MySQL 8.0 or newer (on Windows: MySQL Community Server MSI, then MySQL Configurator)
+- MySQL 8.0 or newer (developed against 8.4 on Windows and 8.0 on Linux). The templates assume
+  `localhost:3307` and a user `afterhours_user`; change `DB_PORT` / `DB_USER` if yours differ.
 
 ### MySQL (once)
 
@@ -147,6 +148,11 @@ mysql -u root -p < server/database/setup.sql
 ```
 
 This creates `afterhours`, `afterhours_test` and a user `afterhours_user` limited to those two databases.
+If you created the databases and user yourself, make sure the user can `CREATE`, `DROP`, `ALTER`, `INDEX` and
+`REFERENCES` on both, because `db:init` and the test setup create the tables.
+
+The two databases never mix: tests only run against a name ending in `_test`, and the app refuses to start in
+development or production with one.
 
 ### Backend
 
@@ -157,7 +163,8 @@ cp .env.example .env               # DB_PASSWORD, JWT_SECRET, ADMIN_NAME/EMAIL/P
 cp .env.test.example .env.test     # DB_PASSWORD (DB_NAME must end in _test)
 npm run db:init
 npm run db:seed -- --sample-events # first admin + 8 sample events
-npm run dev                        # http://localhost:4000/api/health
+npm run dev                        # http://localhost:4000/api/health (TypeScript via tsx)
+# production: npm run build && npm start   (compiles to dist/)
 ```
 
 ### Frontend
@@ -228,7 +235,8 @@ The backend was built test-first: for each feature the failing tests were commit
 then the implementation (`feat: ... (green)`), then any refactor. The git history shows each step.
 
 ```bash
-cd server && npm test            # 175 tests on the afterhours_test database
+cd server && npm test            # 195 tests on the afterhours_test database
+cd server && npm run typecheck   # strict TypeScript, no emit
 cd server && npm run test:coverage
 cd frontend && npm test          # 87 tests
 cd frontend && npm run test:coverage
@@ -236,10 +244,11 @@ cd frontend && npm run test:coverage
 
 | Suite | Tests | Statements | Branches | Lines |
 |---|---|---|---|---|
-| Backend | 175 passed, 0 failed | 96.56% | 78.83% | 97.70% |
+| Backend | 195 passed, 0 failed | 96.33% | 78.81% | 98.00% |
 | Frontend | 87 passed, 0 failed | 83.10% | 76.31% | 86.64% |
 
-Highlights: 10 parallel bookings for 5 seats → exactly 5 succeed; a forced failure mid-booking leaves no booking
+Highlights: a contract test checks that every API call in the frontend has a matching backend route;
+10 parallel bookings for 5 seats → exactly 5 succeed; a forced failure mid-booking leaves no booking
 and no seat change; two parallel cancels return seats once. Removing the row lock makes the concurrency test fail,
 which shows the test depends on it.
 
@@ -252,8 +261,8 @@ Full results, per-file breakdown and the end-to-end check: **[docs/TEST_REPORT.m
 1. **Database:** create a MySQL 8 database on a hosted provider (for example Aiven, Railway or TiDB Cloud).
    Run `server/database/schema.sql` against it, or set the server's `.env` to point at it and run `npm run db:init`
    and `npm run db:seed` from your machine. Set `DB_SSL=true` if the provider requires TLS.
-2. **Backend** (for example Render, as a Node web service): root directory `server`, build `npm ci`,
-   start `npm start`. Environment: `NODE_ENV=production`, `DB_*`, a long `JWT_SECRET`, `JWT_EXPIRES_IN`, and
+2. **Backend** (for example Render, as a Node web service): root directory `server`, build
+   `npm ci && npm run build`, start `npm start`. Environment: `NODE_ENV=production`, `DB_*`, a long `JWT_SECRET`, `JWT_EXPIRES_IN`, and
    `CLIENT_URL` set to the frontend's URL. Check `GET /api/health`.
 3. **Frontend** (Vercel): root directory `frontend`, framework Vite. Environment: `VITE_API_MODE=live`,
    `VITE_API_BASE_URL=https://<your-api>/api`. `frontend/vercel.json` sends every path to `index.html`, so links
@@ -291,13 +300,17 @@ The planning behind these: [docs/BACKEND_INTEGRATION_PLAN.md](docs/BACKEND_INTEG
   frontend tests.
 - Inspected the frontend and wrote the backend integration plan, then built the backend test-first: wrote the failing
   tests, ran them to confirm they failed, implemented until they passed, and refactored.
+- When I asked for TypeScript, migrated the backend from JavaScript to strict TypeScript step by step, keeping the
+  existing tests green throughout, then added the database-separation rule (red → green) and a frontend contract test.
 - Installed MySQL in its workspace and ran every test suite there; ran the frontend against the real API in a
   headless browser; produced the coverage numbers and wrote the documentation.
 
 ### Decisions and direction that were mine
 
 - The product concept and visual direction (AFTERHOURS, dark midnight and ivory, ticket-style UI), and the
-  frontend and backend briefs that set the stack (React + Tailwind, Express + MySQL) and the working method.
+  frontend and backend briefs that set the stack (React + Tailwind, Express + MySQL, then TypeScript) and the
+  working method.
+- My local MySQL 8.4 setup on Windows (port 3307, `afterhours_user`, separate development and test databases).
 - Building the frontend first, removing the demo-data badge, and the integration decisions when asked:
   the `{ success, message, data }` envelope, lowercase roles and statuses, and seats changing only through Add seats.
 
@@ -311,6 +324,10 @@ These came up during the AI-assisted work and were fixed before committing:
 - The tests caught a copy bug ("1 event match your filters").
 - A commit message stated the wrong test count; it was corrected.
 - To check the concurrency test was meaningful, the row lock was removed temporarily: the test failed as it should.
+- TypeScript 7.0 was the latest release, but ts-jest and typescript-eslint didn't support it yet, so the project
+  pins TypeScript 6.0.
+- During the migration, one test had to switch to `import * as` for the event repository, because TypeScript's named
+  exports have no default export.
 
 ### What I reviewed, changed and tested myself
 

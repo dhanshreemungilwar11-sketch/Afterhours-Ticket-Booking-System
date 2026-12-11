@@ -101,7 +101,7 @@ packages, so the suites were run there (see [TEST_REPORT.md](TEST_REPORT.md)); t
 ```
 server/
   src/
-    config/        environment.js (reads and checks .env), database.js (mysql2 pool)
+    config/        environment.ts (reads and checks .env), database.ts (mysql2 pool)
     routes/        URL + middleware chain only
     controllers/   read req, call a service, send the response
     services/      business rules (booking, cancellation, auth)
@@ -111,7 +111,7 @@ server/
     utils/         ApiError, asyncHandler, response helpers
     app.js         builds the Express app (no listen, so tests can import it)
     server.js      starts listening
-  database/        schema.sql, init.js (creates DB + tables), seed.js (admin + sample events)
+  database/        schema.sql, init.ts (creates DB + tables), seed.ts (admin + sample events)
   tests/           auth/, events/, bookings/, integration/ (+ helpers)
 ```
 
