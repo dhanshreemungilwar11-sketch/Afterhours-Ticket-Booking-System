@@ -3,20 +3,20 @@
   customer route and one admin route. (Real admin routes are tested in the
   event tests.)
 */
-const express = require('express');
-const request = require('supertest');
-const authenticate = require('../../src/middleware/authenticate');
-const authorize = require('../../src/middleware/authorize');
-const { errorHandler } = require('../../src/middleware/errorHandler');
-const { pool } = require('../../src/config/database');
-const { createUser, createAdmin, tokenFor } = require('../helpers/factories');
+import express from 'express';
+import request from 'supertest';
+import authenticate from '../../src/middleware/authenticate';
+import authorize from '../../src/middleware/authorize';
+import { errorHandler } from '../../src/middleware/errorHandler';
+import { pool } from '../../src/config/database';
+import { createUser, createAdmin, tokenFor } from '../helpers/factories';
 
 const testApp = express();
 testApp.get('/me', authenticate, (req, res) => res.json({ user: req.user }));
 testApp.get('/admin-only', authenticate, authorize('admin'), (_req, res) => res.json({ ok: true }));
 testApp.use(errorHandler);
 
-const get = (path, token) => {
+const get = (path: string, token?: string) => {
   const req = request(testApp).get(path);
   return token ? req.set('Authorization', `Bearer ${token}`) : req;
 };

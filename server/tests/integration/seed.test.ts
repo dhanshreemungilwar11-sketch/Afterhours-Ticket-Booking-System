@@ -1,15 +1,14 @@
-const request = require('supertest');
-const app = require('../../src/app');
-const { pool } = require('../../src/config/database');
-const { seedDatabase } = require('../../database/seed');
-const { countRows } = require('../helpers/factories');
+import request from 'supertest';
+import app from '../../src/app';
+import { seedDatabase } from '../../database/seed';
+import { countRows, firstRow } from '../helpers/factories';
 
 const admin = { name: 'Riya Admin', email: 'Admin@AfterHours.dev', password: 'Str0ngAdminPass' };
 
 describe('database seed (admin bootstrap)', () => {
   it('creates the first admin from the given details, with a hashed password', async () => {
     await seedDatabase({ admin });
-    const [[row]] = await pool.query('SELECT name, email, role, password_hash FROM users');
+    const row = await firstRow('SELECT name, email, role, password_hash FROM users');
     expect(row).toMatchObject({ name: 'Riya Admin', email: 'admin@afterhours.dev', role: 'admin' });
     expect(row.password_hash).not.toBe(admin.password);
 

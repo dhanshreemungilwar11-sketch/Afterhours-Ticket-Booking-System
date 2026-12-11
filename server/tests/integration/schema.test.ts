@@ -1,18 +1,20 @@
+import type { ResultSetHeader } from 'mysql2';
+import { firstRow } from '../helpers/factories';
 /*
   The database itself must refuse bad data, even if a bug slips past the
   application code. These tests insert rows directly with SQL.
 */
-const { pool } = require('../../src/config/database');
+import { pool } from '../../src/config/database';
 
-async function insertUser(email = 'a@example.com') {
-  const [result] = await pool.query(
+async function insertUser(email = 'a@example.com'): Promise<number> {
+  const [result] = await pool.query<ResultSetHeader>(
     "INSERT INTO users (name, email, password_hash) VALUES ('Asha', ?, REPEAT('x', 60))",
     [email],
   );
   return result.insertId;
 }
 
-async function insertEvent(overrides = {}) {
+async function insertEvent(overrides: Record<string, unknown> = {}): Promise<number> {
   const row = {
     event_code: 'EV-1',
     name: 'Jazz',
@@ -24,14 +26,14 @@ async function insertEvent(overrides = {}) {
     available_seats: 10,
     ...overrides,
   };
-  const [result] = await pool.query('INSERT INTO events SET ?', [row]);
+  const [result] = await pool.query<ResultSetHeader>('INSERT INTO events SET ?', [row]);
   return result.insertId;
 }
 
 describe('database constraints', () => {
   it('gives new users the customer role by default', async () => {
     const id = await insertUser();
-    const [[user]] = await pool.query('SELECT role FROM users WHERE id = ?', [id]);
+    const user = await firstRow('SELECT role FROM users WHERE id = ?', [id]);
     expect(user.role).toBe('customer');
   });
 

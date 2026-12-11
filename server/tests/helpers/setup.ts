@@ -1,5 +1,5 @@
 // Runs around every test file: each test starts with empty tables.
-const { pool } = require('../../src/config/database');
+import { pool } from '../../src/config/database';
 
 beforeEach(async () => {
   await pool.query('SET FOREIGN_KEY_CHECKS = 0');

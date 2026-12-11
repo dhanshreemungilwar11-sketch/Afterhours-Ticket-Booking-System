@@ -1,5 +1,5 @@
-const request = require('supertest');
-const { createApp } = require('../../src/app');
+import request from 'supertest';
+import { createApp } from '../../src/app';
 
 describe('rate limiting on auth endpoints', () => {
   it('returns 429 after too many login attempts from one client', async () => {

@@ -1,15 +1,15 @@
-const request = require('supertest');
-const app = require('../../src/app');
-const { createUser, createAdmin, tokenFor, createEvent, getEventRow, countRows, inDays } = require('../helpers/factories');
+import request from 'supertest';
+import app from '../../src/app';
+import { type TestUser, createUser, createAdmin, tokenFor, createEvent, getEventRow, countRows, inDays } from '../helpers/factories';
 
-let user;
-let token;
+let user: TestUser;
+let token: string;
 beforeEach(async () => {
   user = await createUser();
   token = tokenFor(user);
 });
 
-const book = (eventId, body, authToken = token) =>
+const book = (eventId: number, body: object, authToken: string = token) =>
   request(app).post(`/api/events/${eventId}/book`).set('Authorization', `Bearer ${authToken}`).send(body);
 
 describe('POST /api/events/:id/book', () => {

@@ -1,11 +1,11 @@
-const request = require('supertest');
-const app = require('../../src/app');
-const { pool } = require('../../src/config/database');
-const { createUser, createAdmin, tokenFor, createEvent, createBookingRow, getEventRow, inDays } = require('../helpers/factories');
+import type { ApiItem } from '../helpers/types';
+import request from 'supertest';
+import app from '../../src/app';
+import { type TestUser, createUser, createAdmin, tokenFor, createEvent, createBookingRow, getEventRow, inDays, firstRow } from '../helpers/factories';
 
-let adminToken;
-let customerToken;
-let customer;
+let adminToken: string;
+let customerToken: string;
+let customer: TestUser;
 
 beforeEach(async () => {
   adminToken = tokenFor(await createAdmin());
@@ -13,11 +13,11 @@ beforeEach(async () => {
   customerToken = tokenFor(customer);
 });
 
-const as = (token) => ({
-  post: (path, body) => request(app).post(path).set('Authorization', `Bearer ${token}`).send(body),
-  put: (path, body) => request(app).put(path).set('Authorization', `Bearer ${token}`).send(body),
-  del: (path) => request(app).delete(path).set('Authorization', `Bearer ${token}`),
-  get: (path) => request(app).get(path).set('Authorization', `Bearer ${token}`),
+const as = (token: string) => ({
+  post: (path: string, body: object) => request(app).post(path).set('Authorization', `Bearer ${token}`).send(body),
+  put: (path: string, body: object) => request(app).put(path).set('Authorization', `Bearer ${token}`).send(body),
+  del: (path: string) => request(app).delete(path).set('Authorization', `Bearer ${token}`),
+  get: (path: string) => request(app).get(path).set('Authorization', `Bearer ${token}`),
 });
 
 const newEvent = (overrides = {}) => ({
@@ -83,7 +83,7 @@ describe('POST /api/events', () => {
   ])('rejects %s with 422', async (_label, change, field) => {
     const res = await as(adminToken).post('/api/events', newEvent(change));
     expect(res.status).toBe(422);
-    expect(res.body.errors.map((e) => e.field)).toContain(field);
+    expect(res.body.errors.map((e: ApiItem) => e.field)).toContain(field);
   });
 
   it('allows a free event (price 0)', async () => {
@@ -135,7 +135,7 @@ describe('PUT /api/events/:id', () => {
     await createBookingRow({ userId: customer.id, eventId: event.id, tickets: 2, unitPrice: 500 });
     await as(adminToken).put(`/api/events/${event.id}`, update({ ticketPrice: 800 }));
 
-    const [[booking]] = await pool.query('SELECT unit_price, total_price FROM bookings WHERE event_id = ?', [event.id]);
+    const booking = await firstRow('SELECT unit_price, total_price FROM bookings WHERE event_id = ?', [event.id]);
     expect(booking).toEqual({ unit_price: 500, total_price: 1000 });
   });
 
@@ -150,7 +150,7 @@ describe('PUT /api/events/:id', () => {
     const event = await createEvent();
     const res = await as(adminToken).put(`/api/events/${event.id}`, update({ name: '', ticketPrice: -5 }));
     expect(res.status).toBe(422);
-    expect(res.body.errors.map((e) => e.field).sort()).toEqual(['name', 'ticketPrice']);
+    expect(res.body.errors.map((e: ApiItem) => e.field).sort()).toEqual(['name', 'ticketPrice']);
   });
 
   it('answers 404 for an unknown or deleted event, and 403 for customers', async () => {
@@ -189,7 +189,7 @@ describe('DELETE /api/events/:id', () => {
     const res = await as(adminToken).del(`/api/events/${event.id}`);
 
     expect(res.status).toBe(200);
-    const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM bookings WHERE event_id = ?', [event.id]);
+    const { total } = await firstRow('SELECT COUNT(*) AS total FROM bookings WHERE event_id = ?', [event.id]);
     expect(total).toBe(1);
   });
 

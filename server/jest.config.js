@@ -1,7 +1,7 @@
 module.exports = {
   testEnvironment: 'node',
-  globalSetup: './tests/helpers/globalSetup.js',
-  setupFilesAfterEnv: ['./tests/helpers/setup.js'],
+  globalSetup: './tests/helpers/globalSetup.ts',
+  setupFilesAfterEnv: ['./tests/helpers/setup.ts'],
   testMatch: ['<rootDir>/tests/**/*.test.[jt]s'],
   transform: {
     '^.+\\.ts$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.json' }],

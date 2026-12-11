@@ -1,18 +1,19 @@
-const request = require('supertest');
-const app = require('../../src/app');
-const { pool } = require('../../src/config/database');
-const { createUser, createAdmin, tokenFor, createEvent, getEventRow, inDays } = require('../helpers/factories');
+import type { ApiItem } from '../helpers/types';
+import request from 'supertest';
+import app from '../../src/app';
+import { pool } from '../../src/config/database';
+import { type TestUser, createUser, createAdmin, tokenFor, createEvent, getEventRow, inDays, firstRow } from '../helpers/factories';
 
-let owner;
-let ownerToken;
+let owner: TestUser;
+let ownerToken: string;
 beforeEach(async () => {
   owner = await createUser();
   ownerToken = tokenFor(owner);
 });
 
-const book = (token, eventId, tickets) =>
+const book = (token: string, eventId: number, tickets: number) =>
   request(app).post(`/api/events/${eventId}/book`).set('Authorization', `Bearer ${token}`).send({ tickets });
-const cancel = (token, bookingId) =>
+const cancel = (token: string, bookingId: number | string) =>
   request(app).post(`/api/bookings/${bookingId}/cancel`).set('Authorization', `Bearer ${token}`);
 
 async function bookedEvent({ seats = 10, tickets = 3 } = {}) {
@@ -36,7 +37,7 @@ describe('POST /api/bookings/:id/cancel', () => {
   it('keeps the cancelled booking (it is not deleted)', async () => {
     const { booking } = await bookedEvent();
     await cancel(ownerToken, booking.id);
-    const [[row]] = await pool.query('SELECT status, total_price FROM bookings WHERE id = ?', [booking.id]);
+    const row = await firstRow('SELECT status, total_price FROM bookings WHERE id = ?', [booking.id]);
     expect(row).toEqual({ status: 'cancelled', total_price: booking.totalPrice });
   });
 
@@ -77,7 +78,7 @@ describe('POST /api/bookings/:id/cancel', () => {
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('EVENT_STARTED');
     expect((await getEventRow(event.id)).available_seats).toBe(7);
-    const [[row]] = await pool.query('SELECT status FROM bookings WHERE id = ?', [booking.id]);
+    const row = await firstRow('SELECT status FROM bookings WHERE id = ?', [booking.id]);
     expect(row.status).toBe('confirmed');
   });
 
@@ -98,7 +99,7 @@ describe('cancellation races', () => {
 
     const results = await Promise.all([cancel(ownerToken, booking.id), cancel(ownerToken, booking.id)]);
 
-    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(results.map((r: ApiItem) => r.status).sort()).toEqual([200, 409]);
     expect((await getEventRow(event.id)).available_seats).toBe(10);
   });
 
@@ -109,7 +110,7 @@ describe('cancellation races', () => {
     await Promise.all([cancel(ownerToken, booking.id), ...others.map((t) => book(t, event.id, 1))]);
 
     const row = await getEventRow(event.id);
-    const [[{ booked }]] = await pool.query(
+    const { booked } = await firstRow(
       "SELECT COALESCE(SUM(tickets), 0) AS booked FROM bookings WHERE event_id = ? AND status = 'confirmed'",
       [event.id],
     );

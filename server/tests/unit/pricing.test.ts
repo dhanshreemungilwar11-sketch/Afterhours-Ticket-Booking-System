@@ -1,5 +1,5 @@
-const { calculateTotal } = require('../../src/utils/pricing');
-const { generateBookingRef, BOOKING_REF_PATTERN } = require('../../src/utils/bookingRef');
+import { calculateTotal } from '../../src/utils/pricing';
+import { generateBookingRef, BOOKING_REF_PATTERN } from '../../src/utils/bookingRef';
 
 describe('calculateTotal', () => {
   it.each([

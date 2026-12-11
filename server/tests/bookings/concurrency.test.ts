@@ -1,21 +1,21 @@
+import type { ApiItem } from '../helpers/types';
 /*
   The overbooking tests. Requests are fired at the same moment with
   Promise.all, so without row locking several of them would read the same
   seat count and all succeed.
 */
-const request = require('supertest');
-const app = require('../../src/app');
-const eventRepository = require('../../src/repositories/event.repository');
-const { pool } = require('../../src/config/database');
-const { createUser, tokenFor, createEvent, getEventRow, countRows } = require('../helpers/factories');
+import request from 'supertest';
+import app from '../../src/app';
+import eventRepository from '../../src/repositories/event.repository';
+import { createUser, tokenFor, createEvent, getEventRow, countRows, firstRow } from '../helpers/factories';
 
-const book = (token, eventId, tickets) =>
+const book = (token: string, eventId: number, tickets: number) =>
   request(app).post(`/api/events/${eventId}/book`).set('Authorization', `Bearer ${token}`).send({ tickets });
 
 /** Seats can never be created or lost: available + confirmed tickets always equals capacity. */
-async function expectSeatsAddUp(eventId) {
+async function expectSeatsAddUp(eventId: number) {
   const row = await getEventRow(eventId);
-  const [[{ booked }]] = await pool.query(
+  const { booked } = await firstRow(
     "SELECT COALESCE(SUM(tickets), 0) AS booked FROM bookings WHERE event_id = ? AND status = 'confirmed'",
     [eventId],
   );
@@ -29,7 +29,7 @@ describe('concurrent bookings', () => {
     const tokens = await Promise.all(Array.from({ length: 10 }, async () => tokenFor(await createUser())));
 
     const results = await Promise.all(tokens.map((token) => book(token, event.id, 1)));
-    const statuses = results.map((r) => r.status).sort();
+    const statuses = results.map((r: ApiItem) => r.status).sort();
 
     expect(statuses.filter((s) => s === 201)).toHaveLength(5);
     expect(statuses.filter((s) => s === 409)).toHaveLength(5);
@@ -44,7 +44,7 @@ describe('concurrent bookings', () => {
 
     const results = await Promise.all(tokens.map((token) => book(token, event.id, 3)));
 
-    expect(results.filter((r) => r.status === 201)).toHaveLength(1);
+    expect(results.filter((r: ApiItem) => r.status === 201)).toHaveLength(1);
     expect((await getEventRow(event.id)).available_seats).toBe(2);
     await expectSeatsAddUp(event.id);
   });

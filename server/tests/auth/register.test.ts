@@ -1,12 +1,11 @@
-const request = require('supertest');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const app = require('../../src/app');
-const { pool } = require('../../src/config/database');
-const { createUser } = require('../helpers/factories');
+import request from 'supertest';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import app from '../../src/app';
+import { createUser, firstRow } from '../helpers/factories';
 
 const valid = { name: 'Asha Rao', email: 'asha@example.com', password: 'Tickets2026' };
-const register = (body) => request(app).post('/api/auth/register').send(body);
+const register = (body: object) => request(app).post('/api/auth/register').send(body);
 
 describe('POST /api/auth/register', () => {
   it('creates a customer and returns a token and safe user details', async () => {
@@ -21,14 +20,14 @@ describe('POST /api/auth/register', () => {
 
   it('stores a bcrypt hash, never the password itself', async () => {
     await register(valid);
-    const [[row]] = await pool.query('SELECT password_hash FROM users WHERE email = ?', [valid.email]);
+    const row = await firstRow('SELECT password_hash FROM users WHERE email = ?', [valid.email]);
     expect(row.password_hash).not.toBe(valid.password);
     expect(await bcrypt.compare(valid.password, row.password_hash)).toBe(true);
   });
 
   it('puts the user id and role in the token, with an expiry', async () => {
     const res = await register(valid);
-    const payload = jwt.decode(res.body.data.token);
+    const payload = jwt.decode(res.body.data.token) as jwt.JwtPayload;
     expect(payload).toMatchObject({ sub: String(res.body.data.user.id), role: 'customer' });
     expect(payload.exp).toBeGreaterThan(Date.now() / 1000);
   });
@@ -68,7 +67,7 @@ describe('POST /api/auth/register', () => {
 
   it('does not create a user when validation fails', async () => {
     await register({ ...valid, password: 'short' });
-    const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM users');
+    const { total } = await firstRow('SELECT COUNT(*) AS total FROM users');
     expect(total).toBe(0);
   });
 });

@@ -1,13 +1,14 @@
-const request = require('supertest');
-const app = require('../../src/app');
-const { pool } = require('../../src/config/database');
-const { createUser, createAdmin, tokenFor, createEvent, inDays } = require('../helpers/factories');
+import type { ApiItem } from '../helpers/types';
+import request from 'supertest';
+import app from '../../src/app';
+import { pool } from '../../src/config/database';
+import { createUser, createAdmin, tokenFor, createEvent, inDays } from '../helpers/factories';
 
 async function asCustomer() {
   return tokenFor(await createUser());
 }
 
-const get = (path, token) => request(app).get(path).set('Authorization', `Bearer ${token}`);
+const get = (path: string, token: string) => request(app).get(path).set('Authorization', `Bearer ${token}`);
 
 describe('GET /api/events', () => {
   it('needs a logged-in user', async () => {
@@ -24,7 +25,7 @@ describe('GET /api/events', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.map((e) => e.id)).toEqual([sooner.id, later.id]);
+    expect(res.body.data.map((e: ApiItem) => e.id)).toEqual([sooner.id, later.id]);
   });
 
   it('returns each event in the shape the frontend uses', async () => {
@@ -55,7 +56,7 @@ describe('GET /api/events', () => {
     for (let i = 1; i <= 5; i += 1) await createEvent({ name: `Event ${i}`, event_date: inDays(i) });
     const res = await get('/api/events?page=2&limit=2', await asCustomer());
 
-    expect(res.body.data.map((e) => e.name)).toEqual(['Event 3', 'Event 4']);
+    expect(res.body.data.map((e: ApiItem) => e.name)).toEqual(['Event 3', 'Event 4']);
     expect(res.body.meta).toEqual({ page: 2, limit: 2, total: 5, totalPages: 3 });
   });
 
@@ -74,7 +75,7 @@ describe('GET /api/events', () => {
     await createEvent({ name: 'Past', event_date: inDays(-3) });
     await createEvent({ name: 'Future', event_date: inDays(3) });
     const res = await get('/api/events?includePast=true', tokenFor(await createAdmin()));
-    expect(res.body.data.map((e) => e.name)).toEqual(['Past', 'Future']);
+    expect(res.body.data.map((e: ApiItem) => e.name)).toEqual(['Past', 'Future']);
   });
 
   it('does not let a customer include past events', async () => {

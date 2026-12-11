@@ -1,11 +1,12 @@
-const request = require('supertest');
-const app = require('../../src/app');
-const { pool } = require('../../src/config/database');
-const { createUser, tokenFor, createEvent } = require('../helpers/factories');
+import type { ApiItem } from '../helpers/types';
+import request from 'supertest';
+import app from '../../src/app';
+import { pool } from '../../src/config/database';
+import { createUser, tokenFor, createEvent } from '../helpers/factories';
 
-const bookAs = (token, eventId, tickets = 1) =>
+const bookAs = (token: string, eventId: number, tickets = 1) =>
   request(app).post(`/api/events/${eventId}/book`).set('Authorization', `Bearer ${token}`).send({ tickets });
-const myBookings = (token) => request(app).get('/api/bookings/me').set('Authorization', `Bearer ${token}`);
+const myBookings = (token: string) => request(app).get('/api/bookings/me').set('Authorization', `Bearer ${token}`);
 
 describe('GET /api/bookings/me', () => {
   it('needs a logged-in user', async () => {
@@ -24,7 +25,7 @@ describe('GET /api/bookings/me', () => {
 
     const res = await myBookings(me);
     expect(res.status).toBe(200);
-    expect(res.body.data.map((b) => b.event.name)).toEqual(['Hamlet', 'Jazz']);
+    expect(res.body.data.map((b: ApiItem) => b.event.name)).toEqual(['Hamlet', 'Jazz']);
     expect(res.body.data[1]).toMatchObject({
       tickets: 2,
       totalPrice: 1000,

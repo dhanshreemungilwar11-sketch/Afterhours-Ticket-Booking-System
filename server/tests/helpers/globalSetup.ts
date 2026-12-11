@@ -1,7 +1,7 @@
 // Runs once before the whole test suite: rebuilds the tables in the test database.
 process.env.NODE_ENV = 'test';
-const { applySchema } = require('../../database/applySchema');
+import { applySchema } from '../../database/applySchema';
 
-module.exports = async () => {
+export default async (): Promise<void> => {
   await applySchema({ reset: true });
 };

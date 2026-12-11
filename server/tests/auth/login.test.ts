@@ -1,8 +1,9 @@
-const request = require('supertest');
-const app = require('../../src/app');
-const { createUser, createAdmin } = require('../helpers/factories');
+import type { ApiItem } from '../helpers/types';
+import request from 'supertest';
+import app from '../../src/app';
+import { createUser, createAdmin } from '../helpers/factories';
 
-const login = (body) => request(app).post('/api/auth/login').send(body);
+const login = (body: object) => request(app).post('/api/auth/login').send(body);
 
 describe('POST /api/auth/login', () => {
   it('returns a token and the user for correct credentials', async () => {
@@ -45,6 +46,6 @@ describe('POST /api/auth/login', () => {
   it('rejects missing fields with 422', async () => {
     const res = await login({ email: '' });
     expect(res.status).toBe(422);
-    expect(res.body.errors.map((e) => e.field).sort()).toEqual(['email', 'password']);
+    expect(res.body.errors.map((e: ApiItem) => e.field).sort()).toEqual(['email', 'password']);
   });
 });

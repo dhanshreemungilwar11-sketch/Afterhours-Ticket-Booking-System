@@ -1,14 +1,14 @@
-const request = require('supertest');
-const app = require('../../src/app');
-const { pool } = require('../../src/config/database');
-const { createUser, tokenFor, createEvent, inDays } = require('../helpers/factories');
+import type { ApiItem } from '../helpers/types';
+import request from 'supertest';
+import app from '../../src/app';
+import { createUser, tokenFor, createEvent, inDays, firstRow } from '../helpers/factories';
 
-let token;
-const search = (query) => request(app).get(`/api/events/search?${query}`).set('Authorization', `Bearer ${token}`);
-const names = (res) => res.body.data.map((e) => e.name);
+let token: string;
+const search = (query: string) => request(app).get(`/api/events/search?${query}`).set('Authorization', `Bearer ${token}`);
+const names = (res: request.Response): string[] => res.body.data.map((e: ApiItem) => e.name);
 
 // Fixed dates so the date-range tests are exact.
-const at = (iso) => new Date(iso);
+const at = (iso: string): Date => new Date(iso);
 
 beforeEach(async () => {
   token = tokenFor(await createUser());
@@ -98,7 +98,7 @@ describe('GET /api/events/search', () => {
     const res = await search(`q=${encodeURIComponent("' OR 1=1 --")}`);
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual([]);
-    const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM events');
+    const { total } = await firstRow('SELECT COUNT(*) AS total FROM events');
     expect(total).toBe(5);
   });
 
