@@ -82,8 +82,8 @@ function TheatreMotif({ p }) {
       <ellipse cx={200} cy={250} rx={210} ry={70} fill={p.glow} opacity={0.25} />
       <ellipse cx={200} cy={256} rx={120} ry={34} fill={p.glow} opacity={0.5} />
       <path d={`M0 0 H400 V30 ${swags.map((x) => `Q${x + 27} 62 ${x + 54} 30`).join(' ')} V0 Z`} fill={p.glow} />
-      <path d="M0 0 C40 80 30 170 0 240 Z" fill={p.line} opacity={0.55} />
-      <path d="M400 0 C360 80 370 170 400 240 Z" fill={p.line} opacity={0.55} />
+      <path d="M0 0 C70 80 60 170 0 240 Z" fill={p.line} opacity={0.55} />
+      <path d="M400 0 C330 80 340 170 400 240 Z" fill={p.line} opacity={0.55} />
     </g>
   );
 }
