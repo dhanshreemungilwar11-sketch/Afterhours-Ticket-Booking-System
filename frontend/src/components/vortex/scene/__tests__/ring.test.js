@@ -33,9 +33,11 @@ describe('ring placement', () => {
     expect(far.x).toBeGreaterThan(0);
   });
 
-  it('keeps every card visible, dimming those at the back', () => {
-    for (let i = 0; i < N; i += 1) expect(ringPlacement(i, 0, N).opacity).toBeGreaterThan(0.3);
-    expect(ringPlacement(6, 0, N).opacity).toBeLessThan(ringPlacement(1, 0, N).opacity);
+  it('keeps every card solid (no see-through cards), darkening those at the back instead', () => {
+    for (let i = 0; i < N; i += 1) expect(ringPlacement(i, 0, N).opacity).toBe(1);
+    for (let i = 0; i < N; i += 1) expect(ringPlacement(i, 0, N).brightness).toBeGreaterThan(0.5);
+    expect(ringPlacement(6, 0, N).brightness).toBeLessThan(ringPlacement(1, 0, N).brightness);
+    expect(ringPlacement(0, 0, N).brightness).toBe(1);
   });
 
   it('turns each card so its outer edge comes towards the viewer', () => {
