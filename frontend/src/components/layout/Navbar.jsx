@@ -40,6 +40,30 @@ export default function Navbar() {
 
   useEffect(() => setMobileOpen(false), [location.pathname, location.hash]);
 
+  // Landing page: the vortex hero has its own header, so this bar stays out of the way
+  // until the visitor scrolls past the hero.
+  const landing = location.pathname === '/';
+  const [overHero, setOverHero] = useState(landing);
+  useEffect(() => {
+    if (!landing) {
+      setOverHero(false);
+      return undefined;
+    }
+    const check = () => {
+      const hero = document.querySelector('[data-vortex-pinned]');
+      setOverHero(Boolean(hero) && hero.getBoundingClientRect().bottom > 80);
+    };
+    check();
+    const frame = requestAnimationFrame(check);
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, [landing]);
+
   function handleLogout() {
     logout();
     toast.info('You’re logged out.');
@@ -47,7 +71,14 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-line/70 bg-ink/85 backdrop-blur-md">
+    <header
+      className={cn(
+        'top-0 z-40 border-b border-ink-line/70 bg-ink/85 backdrop-blur-md transition-transform duration-300',
+        landing ? 'fixed inset-x-0' : 'sticky',
+        overHero && '-translate-y-full',
+      )}
+      inert={overHero || undefined}
+    >
       <nav aria-label="Main" className="mx-auto flex h-[72px] max-w-7xl items-center gap-6 px-5">
         <Logo to={isAdmin ? '/admin' : '/'} />
 

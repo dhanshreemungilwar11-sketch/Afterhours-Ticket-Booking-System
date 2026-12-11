@@ -114,12 +114,17 @@ export function drawCard(ctx, item, image, variant = 0) {
   ctx.textBaseline = 'middle';
   ctx.fillText(item.label, px + 46, py + 28);
 
-  // The line, large, bottom left
+  // The line, large, bottom left, wrapped onto up to two lines
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = HEX.cream;
-  const line = item.line.toUpperCase();
-  fitFont(ctx, line, 900, DISPLAY, 150, 70, iw - PAD * 2);
-  ctx.fillText(line, FRAME + PAD, h - FRAME - PAD);
+  const words = item.line.split(' ');
+  const split = Math.ceil(words.length / 2);
+  const lines = words.length > 2 ? [words.slice(0, split).join(' '), words.slice(split).join(' ')] : [item.line];
+  const longest = lines.reduce((a, b) => (b.length > a.length ? b : a));
+  const size = fitFont(ctx, longest, 800, DISPLAY, 128, 64, iw * 0.7);
+  lines.forEach((text, i) => {
+    ctx.fillText(text, FRAME + PAD, h - FRAME - PAD - (lines.length - 1 - i) * size * 0.9);
+  });
 }
 
 /** White rounded rectangle the size of a card, used as the frame behind it (tinted by the scene). */

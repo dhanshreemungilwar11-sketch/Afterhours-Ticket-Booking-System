@@ -1,7 +1,9 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { useAuth } from '../../hooks/useAuth';
+import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
+import Logo from '../ui/Logo';
 import ProgressRail from './ProgressRail';
 import VortexCarousel from './VortexCarousel';
 import VortexIndex from './VortexIndex';
@@ -54,7 +56,7 @@ function Headline({ isAuthenticated }) {
  * stays pinned while the scroll position moves the camera from card to card.
  */
 export default function VortexHero() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
   const reduce = useReducedMotion();
   const [count, setCount] = useState(() => cardCountForWidth(window.innerWidth));
   const items = useMemo(() => buildVortexItems(count), [count]);
@@ -155,7 +157,8 @@ export default function VortexHero() {
     <section
       id="categories"
       ref={sectionRef}
-      className="relative -mt-[73px] bg-ink"
+      data-vortex-pinned=""
+      className="relative bg-ink"
       style={{ height: `${100 + (items.length - 1) * SCROLL_PER_CARD}svh` }}
       aria-label="Explore by category"
     >
@@ -190,25 +193,33 @@ export default function VortexHero() {
           items={items}
           active={active}
           onGo={goTo}
-          className="absolute right-5 top-1/2 hidden -translate-y-1/2 md:block"
+          className="absolute right-6 top-1/2 hidden -translate-y-1/2 md:block"
         />
 
         {/* Overlay. Only the controls take clicks, so the cards underneath stay clickable. */}
-        <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-7xl flex-col justify-between px-5 pb-8 pt-24 sm:pb-12 lg:pt-28">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-5 pb-8 pt-5 sm:px-8 sm:pb-10">
           <div className="flex items-start justify-between gap-6">
             <div className="pointer-events-auto">
-              <h1 className="font-display text-2xl font-black uppercase leading-none sm:text-3xl">
-                The City Is Your Playground.
-              </h1>
-              <p className="mt-1 text-sm text-ink-muted">Events in your city, after dark</p>
+              <Logo />
+              <h1 className="mt-1.5 pl-[46px] font-sans text-sm font-medium tracking-normal text-ink-muted">The City Is Your Playground.</h1>
             </div>
-            <button
-              type="button"
-              onClick={() => setIndexOpen(true)}
-              className="pointer-events-auto shrink-0 rounded-full border border-cream/25 px-4 py-2 text-sm font-semibold text-cream transition-colors hover:border-cream hover:bg-cream/5"
-            >
-              Index <sup className="ml-0.5 text-[0.65rem] text-ink-muted">{items.length}</sup>
-            </button>
+            <nav aria-label="Quick links" className="pointer-events-auto flex items-center gap-2">
+              <button type="button" onClick={() => setIndexOpen(true)} className="rounded-full border border-cream/20 bg-ink/40 px-4 py-2 text-sm font-semibold text-cream backdrop-blur-sm transition-colors hover:border-cream">
+                Index <sup className="ml-0.5 text-[0.65rem] text-ink-muted">{items.length}</sup>
+              </button>
+              <Link to="/events" className="hidden rounded-full border border-cream/20 bg-ink/40 px-4 py-2 text-sm font-semibold text-cream backdrop-blur-sm transition-colors hover:border-cream sm:inline-block">
+                Discover
+              </Link>
+              <Link
+                to={!isAuthenticated ? '/login' : isAdmin ? '/admin' : '/bookings'}
+                className="hidden rounded-full border border-cream/20 bg-ink/40 px-4 py-2 text-sm font-semibold text-cream backdrop-blur-sm transition-colors hover:border-cream sm:inline-block"
+              >
+                {!isAuthenticated ? 'Sign in' : isAdmin ? 'Admin' : 'My bookings'}
+              </Link>
+              <Link to="/#organisers" className="hidden rounded-full border border-cream/20 bg-ink/40 px-4 py-2 text-sm font-semibold text-cream backdrop-blur-sm transition-colors hover:border-cream md:inline-block">
+                Contact
+              </Link>
+            </nav>
           </div>
 
           <motion.div
@@ -219,7 +230,7 @@ export default function VortexHero() {
             className="pointer-events-auto"
             aria-live="polite"
           >
-            <p className="text-sm font-semibold tabular-nums text-cream">
+            <p className="text-sm font-bold tabular-nums text-cream">
               {number(active + 1)} / {number(items.length)}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -235,7 +246,7 @@ export default function VortexHero() {
                 Preview
               </button>
             </div>
-            <h2 className="mt-3 flex items-center gap-3 font-display text-[clamp(2.4rem,7vw,6.2rem)] font-black uppercase leading-[0.85] sm:gap-5">
+            <h2 className="mt-4 flex items-center gap-3 font-display text-[clamp(2.6rem,7.5vw,6.8rem)] font-extrabold capitalize leading-[0.9] tracking-tight sm:gap-5">
               <span
                 aria-hidden="true"
                 className="size-3 shrink-0 rounded-full sm:size-5"

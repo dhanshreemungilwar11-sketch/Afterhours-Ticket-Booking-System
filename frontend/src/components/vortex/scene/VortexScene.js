@@ -34,8 +34,8 @@ import { ringPlacement } from './ring';
   the loop stops whenever the hero is off screen or the tab is hidden.
 */
 
-const CARD_W = 1.4;
-const CARD_H = 1.05;
+const CARD_W = 1.5;
+const CARD_H = 1.12;
 
 /**
  * Starburst for the centre light, like a bright lamp seen through a lens: many fine
@@ -117,7 +117,7 @@ function cardGeometry() {
   const position = geometry.attributes.position;
   for (let i = 0; i < position.count; i += 1) {
     const u = position.getX(i) / (CARD_W / 2);
-    position.setZ(i, -0.16 * u * u);
+    position.setZ(i, -0.24 * u * u);
   }
   position.needsUpdate = true;
   return geometry;
@@ -325,7 +325,7 @@ export class VortexScene {
     this.ring.scale.setScalar(scale);
     this.centre.scale.setScalar(Math.max(0.7, scale));
     this.cameraZ = mobile ? 10.5 : 9;
-    if (wide) this.camera.setViewOffset(width, height, -width * 0.19, height * 0.02, width, height);
+    if (wide) this.camera.setViewOffset(width, height, -width * 0.05, height * 0.05, width, height);
     else if (mobile) this.camera.setViewOffset(width, height, -width * 0.14, 0, width, height);
     else this.camera.clearViewOffset();
     this.camera.position.z = this.cameraZ;

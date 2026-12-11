@@ -14,7 +14,7 @@ export const RING = {
   squash: 0.86, // flattens the circle a little, as if seen slightly from above
   depth: 1.2, // how far the near side of the ring comes forward (and the far side goes back)
   baseAngle: Math.PI, // the current card sits on the left
-  activeScale: 1.85, // the current card is this much larger
+  activeScale: 1.6, // the current card is this much larger
   turn: 0.55, // how much each card turns its outer edge towards the viewer
   lift: 0.9, // the current card comes this much further forward, clear of its neighbours
 };
