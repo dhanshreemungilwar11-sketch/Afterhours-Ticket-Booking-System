@@ -16,7 +16,7 @@ export default function ManageSeatsPage() {
 
   return (
     <section>
-      <h1 className="text-6xl">Manage seats</h1>
+      <h1 className="display-lg">Manage seats</h1>
       <p className="mt-2 text-smoke">Upcoming events, with the fewest seats left at the top.</p>
 
       <div className="mt-8">

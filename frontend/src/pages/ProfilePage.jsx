@@ -38,7 +38,7 @@ export default function ProfilePage() {
 
   return (
     <section className="mx-auto max-w-3xl px-5 pb-10 pt-12">
-      <h1 className="text-6xl sm:text-7xl">Profile</h1>
+      <h1 className="display-lg">Profile</h1>
       <dl className="mt-8">
         <Row label="Name">{user.name}</Row>
         <Row label="Email">{user.email}</Row>

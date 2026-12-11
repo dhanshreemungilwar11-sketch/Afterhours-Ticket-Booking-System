@@ -49,7 +49,7 @@ export default function ManageEventsPage() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-6xl">Manage events</h1>
+          <h1 className="display-lg">Manage events</h1>
           <p className="mt-2 text-smoke">Edit details, add seats or remove events.</p>
         </div>
         <Button to="/admin/events/new">

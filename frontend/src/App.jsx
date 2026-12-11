@@ -1,4 +1,5 @@
 import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import MainLayout from './layouts/MainLayout';
@@ -59,12 +60,15 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <Router>
-      <ToastProvider>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
-      </ToastProvider>
-    </Router>
+    // reducedMotion="user": every animation respects the visitor's "reduce motion" setting.
+    <MotionConfig reducedMotion="user">
+      <Router>
+        <ToastProvider>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </ToastProvider>
+      </Router>
+    </MotionConfig>
   );
 }

@@ -57,7 +57,7 @@ export default function EventFormPage() {
       <Link to="/admin/events" className="inline-flex items-center gap-2 text-sm text-smoke hover:text-ivory">
         <ArrowLeft size={16} aria-hidden="true" /> Manage events
       </Link>
-      <h1 className="mt-3 text-6xl">{isEdit ? 'Edit event' : 'Add event'}</h1>
+      <h1 className="mt-3 display-lg">{isEdit ? 'Edit event' : 'Add event'}</h1>
       {isEdit && event && <p className="mt-2 text-smoke">Changes apply to new bookings. Existing bookings keep the price they were booked at.</p>}
 
       <div className="mt-10">

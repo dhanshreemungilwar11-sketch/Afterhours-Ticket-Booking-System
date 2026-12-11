@@ -10,6 +10,7 @@ import EventGrid from '../components/events/EventGrid';
 import EventArt from '../components/events/EventArt';
 import HeroTicket from '../components/landing/HeroTicket';
 import Button from '../components/ui/Button';
+import { SITE } from '../config/site';
 import BookingModal from '../components/booking/BookingModal';
 
 const STEPS = [
@@ -29,7 +30,7 @@ function EventsPreview() {
     <>
       <section className="mx-auto max-w-7xl px-5 pt-24" aria-labelledby="upcoming-heading">
         <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 id="upcoming-heading" className="text-5xl sm:text-6xl">
+          <h2 id="upcoming-heading" className="display-lg">
             Coming up next
           </h2>
           <Link to="/events" className="shrink-0 font-semibold text-flare hover:underline">
@@ -49,7 +50,7 @@ function EventsPreview() {
 
       {sellingFast.length > 0 && (
         <section className="mx-auto max-w-7xl px-5 pt-24" aria-labelledby="fast-heading">
-          <h2 id="fast-heading" className="text-5xl sm:text-6xl">
+          <h2 id="fast-heading" className="display-lg">
             Selling fast
           </h2>
           <p className="mb-8 mt-2 text-smoke">Fewer than 20 seats left. Book soon if you want to go.</p>
@@ -67,7 +68,7 @@ function GuestPreview() {
     <section className="mx-auto max-w-7xl px-5 pt-24">
       <div className="grid items-center gap-8 rounded-[20px] border border-dusk-line bg-dusk/60 p-8 sm:p-12 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <h2 className="text-5xl sm:text-6xl">See what’s on this week</h2>
+          <h2 className="display-lg">See what’s on this week</h2>
           <p className="mt-3 max-w-lg text-smoke">
             Create a free account to browse every upcoming event, check seats in real time and book in a minute.
           </p>
@@ -95,10 +96,10 @@ export default function LandingPage() {
   return (
     <>
       <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-10 pt-14 lg:grid-cols-[1.25fr_1fr] lg:pt-20">
-          <div>
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-10 pt-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:pt-20">
+          <div className="min-w-0">
             <p className="text-lg text-flare">Discover. Reserve. Experience.</p>
-            <h1 className="mt-4 text-[3.6rem] leading-[0.88] sm:text-[5.5rem] xl:text-[6.6rem]">
+            <h1 className="mt-4 display-xl">
               Your next unforgettable moment starts here.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-smoke">
@@ -122,8 +123,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 pt-16" aria-labelledby="categories-heading">
-        <h2 id="categories-heading" className="text-5xl sm:text-6xl">
+      <section id="categories" className="mx-auto max-w-7xl px-5 pt-16" aria-labelledby="categories-heading">
+        <h2 id="categories-heading" className="display-lg">
           Pick your kind of night
         </h2>
         <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -134,8 +135,8 @@ export default function LandingPage() {
                 className="group relative block aspect-[4/5] overflow-hidden rounded-[18px] border border-dusk-line sm:aspect-[4/3]"
               >
                 <EventArt event={{ id: category.value, eventCode: `CAT-${category.value}`, category: category.value }} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-105" />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-midnight-deep/90 to-transparent p-5 pt-16">
-                  <span className="font-display text-4xl font-extrabold">{category.label}</span>
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-midnight-deep/90 to-transparent p-3.5 pt-16 sm:p-5">
+                  <span className="font-display text-base font-extrabold sm:text-3xl">{category.label}</span>
                 </span>
               </Link>
             </li>
@@ -145,8 +146,8 @@ export default function LandingPage() {
 
       {isAuthenticated ? <EventsPreview /> : <GuestPreview />}
 
-      <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-24 px-5 pt-24" aria-labelledby="how-heading">
-        <h2 id="how-heading" className="text-5xl sm:text-6xl">
+      <section id="about" className="mx-auto max-w-7xl px-5 pt-24" aria-labelledby="how-heading">
+        <h2 id="how-heading" className="display-lg">
           How booking works
         </h2>
         <ol className="mt-10 grid gap-10 md:grid-cols-3">
@@ -161,6 +162,21 @@ export default function LandingPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section id="organisers" className="mx-auto max-w-7xl px-5 pb-8 pt-24" aria-labelledby="organisers-heading">
+        <div className="rounded-[22px] bg-violet p-8 text-white sm:p-12">
+          <h2 id="organisers-heading" className="display-md">Host an event with AFTERHOURS</h2>
+          <p className="mt-3 max-w-xl text-white/85">
+            Events are listed by our team. Send the name, date, venue, ticket price and number of seats and we’ll set it up.
+          </p>
+          <p className="mt-6 font-semibold">
+            Email{' '}
+            <a className="underline decoration-lime decoration-2 underline-offset-4" href={`mailto:${SITE.organisersEmail}`}>
+              {SITE.organisersEmail}
+            </a>
+          </p>
+        </div>
       </section>
     </>
   );

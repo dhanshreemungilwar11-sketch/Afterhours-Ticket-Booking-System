@@ -44,7 +44,7 @@ export default function MyBookingsPage() {
 
   return (
     <section className="mx-auto max-w-5xl px-5 pb-10 pt-12">
-      <h1 className="text-6xl sm:text-7xl">My bookings</h1>
+      <h1 className="display-lg">My bookings</h1>
       <p className="mt-2 text-smoke">Every ticket you’ve booked, including cancelled ones.</p>
 
       <div role="tablist" aria-label="Filter bookings" className="mt-8 flex gap-1 overflow-x-auto border-b border-dusk-line">

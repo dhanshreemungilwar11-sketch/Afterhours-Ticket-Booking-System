@@ -25,7 +25,7 @@ export default function AdminOverviewPage() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-6xl">Overview</h1>
+          <h1 className="display-lg">Overview</h1>
           <p className="mt-2 text-smoke">How your events are doing right now.</p>
         </div>
         <Button to="/admin/events/new">
@@ -53,7 +53,7 @@ export default function AdminOverviewPage() {
           </div>
 
           <div className="mt-12">
-            <h2 className="text-4xl">Needs attention</h2>
+            <h2 className="display-md">Needs attention</h2>
             <p className="mt-1 text-sm text-smoke">Upcoming events that are sold out or have fewer than 20 seats left.</p>
             {!loading && needsAttention.length === 0 ? (
               <p className="mt-5 rounded-[14px] border border-dashed border-dusk-line px-5 py-8 text-smoke">
@@ -84,7 +84,7 @@ export default function AdminOverviewPage() {
 
           <div className="mt-12">
             <div className="flex items-end justify-between gap-4">
-              <h2 className="text-4xl">Coming up</h2>
+              <h2 className="display-md">Coming up</h2>
               <Link to="/admin/events" className="text-sm font-semibold text-flare hover:underline">
                 Manage all events
               </Link>

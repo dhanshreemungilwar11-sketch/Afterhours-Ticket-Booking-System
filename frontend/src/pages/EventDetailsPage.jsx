@@ -63,7 +63,7 @@ export default function EventDetailsPage() {
             <span className="rounded-full bg-ivory px-3 py-1 text-sm font-medium text-ink">{categoryLabel(event.category)}</span>
             <AvailabilityBadge event={event} surface="dark" />
           </div>
-          <h1 className="mt-4 text-6xl sm:text-7xl">{event.name}</h1>
+          <h1 className="mt-4 display-lg">{event.name}</h1>
 
           <dl className="mt-8 max-w-xl">
             <Detail icon={CalendarDays} label="Date">

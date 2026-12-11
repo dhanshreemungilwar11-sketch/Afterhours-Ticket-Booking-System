@@ -33,7 +33,7 @@ export default function TicketConfirmation({ booking }) {
         <p className="flex items-center gap-2 text-sm font-semibold text-[#17694a]">
           <CheckCircle2 size={18} aria-hidden="true" /> Booking confirmed
         </p>
-        <h3 className="mt-3 text-4xl">{booking.event.name}</h3>
+        <h3 className="mt-3 display-md">{booking.event.name}</h3>
         <p className="mt-1 text-sm text-ink-soft">{booking.event.venue}</p>
         <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
           <div className="col-span-2">

@@ -59,7 +59,7 @@ export default function EventsPage() {
     <section className="mx-auto max-w-7xl px-5 pb-10 pt-12">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-6xl sm:text-7xl">Discover events</h1>
+          <h1 className="display-lg">Discover events</h1>
           <p className="mt-2 text-smoke">Upcoming concerts, conferences, sports and theatre.</p>
         </div>
       </header>
