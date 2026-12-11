@@ -36,6 +36,18 @@ describe('vortex items', () => {
     }
   });
 
+  it('styles each card as a poster: a frame colour from the palette and a layout, neighbours never identical', () => {
+    const items = buildVortexItems(12);
+    for (const item of items) {
+      expect(['red', 'cream', 'ember', 'sand']).toContain(item.frame);
+      expect(['band', 'side', 'caption']).toContain(item.layout);
+    }
+    items.slice(1).forEach((item, i) => {
+      expect(item.frame).not.toBe(items[i].frame);
+      expect(item.layout).not.toBe(items[i].layout);
+    });
+  });
+
   it('labels the API categories the way the redesign does', () => {
     const labels = Object.fromEntries(buildVortexItems(4).map((item) => [item.category, item.label]));
     expect(labels).toEqual({ concert: 'Music', conference: 'Conferences', sports: 'Sports', theatre: 'Theatre' });
