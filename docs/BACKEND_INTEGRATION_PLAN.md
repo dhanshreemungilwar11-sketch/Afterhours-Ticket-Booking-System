@@ -91,7 +91,8 @@ Frontend change: the role and status comparisons, the mock and the tests.
 Frontend change: the edit form hides the seats field and links to Add seats.
 
 **3.4 Where tests run.**
-MySQL 8 will be installed on the developer's Windows laptop; MySQL-backed tests run there.
+Planned for the developer's laptop. In the end MySQL 8.0 was available in the build workspace through Ubuntu's
+packages, so the suites were run there (see [TEST_REPORT.md](TEST_REPORT.md)); they run the same way locally.
 
 ---
 
@@ -172,9 +173,8 @@ and asserts the seats come back exactly once.
   endpoint and the transaction/concurrency cases.
 - Coverage with `jest --coverage`; the summary goes in the README's test report.
 
-**Where tests can run:** this cloud workspace cannot download MySQL (Docker Hub is blocked here), so
-MySQL-backed tests run on the developer's laptop with MySQL 8. I will only report test results that were actually
-executed, and say where they were run.
+**Where tests run:** Docker Hub was blocked in the build workspace, but MySQL 8.0 installed from Ubuntu's packages,
+so every MySQL-backed test was actually run there. Only executed results are reported.
 
 ---
 

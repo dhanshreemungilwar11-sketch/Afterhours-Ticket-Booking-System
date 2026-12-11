@@ -12,7 +12,8 @@ npm install
 npm run dev               # http://localhost:5173
 ```
 
-**Demo accounts (mock mode only)** — buttons on the login page fill these in:
+**Demo accounts (mock mode only)**: buttons on the login page fill these in. They don't exist on the real backend,
+where you log in with the admin created by `npm run db:seed` or register a customer.
 
 | Role | Email | Password |
 |---|---|---|
@@ -21,18 +22,19 @@ npm run dev               # http://localhost:5173
 
 ### Switching to the real backend
 
-1. Start the backend on `http://localhost:4000`.
+1. Start the backend on `http://localhost:4000` (see [server/README.md](../server/README.md)).
 2. In `frontend/.env`, set `VITE_API_MODE=live`.
 3. Restart `npm run dev`. Vite proxies `/api` to the backend, so there is no CORS setup in development.
 
 For a deployed frontend, set `VITE_API_BASE_URL` to the full backend URL (e.g. `https://afterhours-api.onrender.com/api`).
 
-No component changes are needed: the backend only has to follow [`docs/API_CONTRACT.md`](../docs/API_CONTRACT.md).
+No component changes are needed: the backend and the mock both follow [`docs/API_CONTRACT.md`](../docs/API_CONTRACT.md),
+including the `{ success, message, data }` envelope, which `httpClient.js` unwraps in one place.
 
 ## Tests
 
 ```bash
-npm test                  # 81 tests (Vitest + React Testing Library)
+npm test                  # 87 tests (Vitest + React Testing Library)
 npm run test:coverage     # coverage report in coverage/
 ```
 
@@ -73,6 +75,8 @@ src/
 | Cancelled bookings stay visible | The booking history is a record; cancelling changes the status, not the list. |
 | Admin delete is refused if bookings exist | Deleting would silently erase customers' tickets. The API returns 409 and the UI shows its message. |
 | Edit keeps old booking prices | Bookings store the price at booking time; the edit page says so. |
+| No seats field when editing | Seats change only through Add seats, so total and available seats always match the bookings. |
+| Search dates are the user's local day | The picked dates are sent as the start and end of that day in the user's time zone. |
 | Token in localStorage, short-lived | Simple and survives refresh. Trade-off: readable by XSS, so the app never renders raw HTML and logs out when the JWT expires. |
 | `GET /events/:id` and `?includePast=true` | Small additions to the assessment's endpoint list, needed for the details page and admin overview. Documented in the API contract. |
 
