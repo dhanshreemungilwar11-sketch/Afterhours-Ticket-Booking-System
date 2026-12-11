@@ -12,6 +12,19 @@ describe('Event discovery', () => {
     expect(screen.queryByText('Nagpur Quiz Night')).not.toBeInTheDocument();
   });
 
+  it('groups upcoming events under month headings, soonest first', async () => {
+    await signIn();
+    renderApp('/events');
+    await screen.findByText('Midnight Jazz on the Lake');
+    const months = screen.getAllByRole('region', {
+      name: /^(January|February|March|April|May|June|July|August|September|October|November|December)\b/,
+    });
+    expect(months.length).toBeGreaterThanOrEqual(1);
+    const inMonths = months.flatMap((month) => within(month).getAllByRole('article'));
+    expect(inMonths).toHaveLength(15);
+    expect(within(inMonths[0]).getByRole('heading').textContent).toBe('Midnight Jazz on the Lake');
+  });
+
   it("shows each event's own photo on its card", async () => {
     await signIn();
     renderApp('/events');
@@ -36,8 +49,8 @@ describe('Event discovery', () => {
     const { user } = renderApp('/events');
     await screen.findByText('Midnight Jazz on the Lake');
     await user.click(screen.getByRole('button', { name: 'Theatre' }));
-    expect(await screen.findByText('2 events match your filters', {}, { timeout: 2000 })).toBeInTheDocument();
-    expect(cardTitles()).toEqual(['Hamlet, Retold in Bombay', 'Ek Sham Natak Ke Naam']);
+    expect(await screen.findByText('3 events match your filters', {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(cardTitles()).toEqual(['Hamlet, Retold in Bombay', 'Tughlaq, at the Experimental', 'Ek Sham Natak Ke Naam']);
   });
 
   it('reads filters from the URL, so searches can be shared', async () => {
