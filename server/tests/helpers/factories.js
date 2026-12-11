@@ -63,3 +63,15 @@ async function countRows(table, where = '1 = 1', params = []) {
 }
 
 module.exports = { createUser, createAdmin, tokenFor, createEvent, getEventRow, countRows, inDays, DAY };
+
+/** Inserts a booking row directly (no seat changes). For setting up delete/update scenarios. */
+async function createBookingRow({ userId, eventId, tickets = 1, unitPrice = 500, status = 'confirmed' }) {
+  const ref = `AH-${unique().toUpperCase().slice(-6).padStart(6, 'X')}`;
+  const [result] = await pool.query(
+    'INSERT INTO bookings (booking_ref, user_id, event_id, tickets, unit_price, total_price, status, cancelled_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [ref, userId, eventId, tickets, unitPrice, unitPrice * tickets, status, status === 'cancelled' ? new Date() : null],
+  );
+  return { id: result.insertId, bookingRef: ref };
+}
+
+module.exports.createBookingRow = createBookingRow;
