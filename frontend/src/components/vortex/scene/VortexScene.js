@@ -18,7 +18,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { CARD_SIZE, drawCard, drawFrame } from './cardTexture';
+import { CARD_SIZE, drawCard, loadPhoto } from './cardTexture';
 import { HEX } from './palette';
 import { ringPlacement } from './ring';
 
@@ -213,21 +213,12 @@ export class VortexScene {
 
   buildCards() {
     this.cardGeometry = cardGeometry();
-    const frameCanvas = document.createElement('canvas');
-    frameCanvas.width = CARD_SIZE.width;
-    frameCanvas.height = CARD_SIZE.height;
-    drawFrame(frameCanvas.getContext('2d'));
-    this.frameMap = new CanvasTexture(frameCanvas);
-    this.frameMap.colorSpace = SRGBColorSpace;
-    this.paper = new Color(HEX.cream);
-    this.ember = new Color(HEX.orange);
     this.cards = this.items.map((item, index) => {
       const canvas = document.createElement('canvas');
       canvas.width = CARD_SIZE.width;
       canvas.height = CARD_SIZE.height;
       const ctx = canvas.getContext('2d');
-      const variant = Math.floor(index / 4);
-      drawCard(ctx, item, null, variant);
+      drawCard(ctx, item, null);
 
       const texture = new CanvasTexture(canvas);
       texture.colorSpace = SRGBColorSpace;
@@ -237,19 +228,12 @@ export class VortexScene {
       const mesh = new Mesh(this.cardGeometry, material);
       mesh.userData.index = index;
 
-      // Frame behind the card: paper white, turning ember for the current card.
-      const edge = new Mesh(
-        this.cardGeometry,
-        new MeshBasicMaterial({ map: this.frameMap, color: this.paper.clone(), transparent: true, side: DoubleSide }),
-      );
-      edge.position.z = -0.004;
-
       const group = new Group();
-      group.add(edge, mesh);
+      group.add(mesh);
       this.ring.add(group);
 
-      const card = { group, mesh, edge, material, texture, ctx, hover: 0, image: null };
-      this.loadPhoto(card, item, variant);
+      const card = { group, mesh, material, texture, ctx, hover: 0, image: null };
+      this.loadCardPhoto(card, item);
       return card;
     });
     this.meshes = this.cards.map((card) => card.mesh);
@@ -257,24 +241,23 @@ export class VortexScene {
     document.fonts?.ready.then(() => {
       if (this.disposed) return;
       this.cards.forEach((card, i) => {
-        drawCard(card.ctx, this.items[i], card.image, Math.floor(i / 4));
+        drawCard(card.ctx, this.items[i], card.image);
         card.texture.needsUpdate = true;
       });
     });
   }
 
-  loadPhoto(card, item, variant) {
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.decoding = 'async';
-    image.onload = () => {
-      if (this.disposed) return;
-      card.image = image;
-      drawCard(card.ctx, item, image, variant);
-      card.texture.needsUpdate = true;
-    };
-    // On error the card keeps its abstract art: nothing else to do.
-    image.src = item.photo;
+  async loadCardPhoto(card, item) {
+    const image = await loadPhoto(item.photo);
+    if (!image || this.disposed) return; // no photo: the card keeps its stand-in
+    card.image = image;
+    drawCard(card.ctx, item, image);
+    card.texture.needsUpdate = true;
+  }
+
+  /** The card's poster canvas, for the open card view (same drawing, already loaded). */
+  posterFor(index) {
+    return this.cards[index]?.ctx.canvas ?? null;
   }
 
   /* ---------- public API ---------- */
@@ -351,7 +334,6 @@ export class VortexScene {
     });
     this.glowMap.dispose();
     this.glareMap.dispose();
-    this.frameMap.dispose();
     this.raysMap.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
@@ -445,7 +427,6 @@ export class VortexScene {
       const light = Math.min(1, place.brightness + h * 0.3) * (1 - this.dimAmount * 0.65);
       card.material.opacity = place.opacity;
       card.material.color.setScalar(light);
-      card.edge.material.color.copy(this.paper).lerp(this.ember, Math.max(place.emphasis, h)).multiplyScalar(light);
     }
 
     // The light: rays turn slowly, the halo breathes.

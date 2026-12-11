@@ -246,6 +246,7 @@ export default function VortexHero() {
                 Preview
               </button>
             </div>
+            <p className="mt-2 hidden text-sm text-cream/80 sm:block">Scroll to travel · click a card to open</p>
             <h2 className="mt-4 flex items-center gap-3 font-display text-[clamp(2.6rem,7.5vw,6.8rem)] font-extrabold capitalize leading-[0.9] tracking-tight sm:gap-5">
               <span
                 aria-hidden="true"

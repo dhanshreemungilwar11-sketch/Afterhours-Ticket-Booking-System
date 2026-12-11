@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../../../context/AuthContext';
@@ -62,7 +62,8 @@ describe('Vortex hero', () => {
       await user.click(screen.getByRole('button', { name: 'Previous' }));
       expect(screen.getByRole('dialog', { name: 'Music' })).toBeInTheDocument();
       await user.keyboard('{Escape}');
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      // The open card fades out, so it leaves the page a moment later.
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
   });
 

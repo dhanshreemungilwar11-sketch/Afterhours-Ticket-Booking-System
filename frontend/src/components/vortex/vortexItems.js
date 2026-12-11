@@ -31,6 +31,11 @@ const COPY = {
   },
 };
 
+// Poster styles, after the reference: frame colours and three layouts, cycled so
+// neighbouring cards always differ.
+const FRAMES = ['red', 'cream', 'ember', 'sand'];
+const LAYOUTS = ['band', 'side', 'caption'];
+
 /** Wide screens get 12 cards; tablets and phones 8, to save memory and keep it smooth. */
 export function cardCountForWidth(width) {
   return width >= 1024 ? 12 : 8;
@@ -55,6 +60,8 @@ export function buildVortexItems(count = 12, photoWidth = 900) {
         photo: unsplash(photo.id, photoWidth),
         alt: photo.alt,
         href: `/events?category=${value}`,
+        frame: FRAMES[items.length % FRAMES.length],
+        layout: LAYOUTS[items.length % LAYOUTS.length],
       });
     }
   }
