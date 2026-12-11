@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardPlacement, activeIndexFor, progressForIndex, SPIRAL } from '../spiral';
+import { cardPlacement, activeIndexFor, progressForIndex, restOnCards, SPIRAL } from '../spiral';
 
 const radius = ({ x, y }) => Math.hypot(x, y / SPIRAL.squash);
 
@@ -59,5 +59,26 @@ describe('progress and the current card', () => {
     expect(progressForIndex(0, 12)).toBe(0);
     expect(progressForIndex(11, 12)).toBe(1);
     expect(progressForIndex(3, 12)).toBeCloseTo(3 / 11);
+  });
+});
+
+describe('resting on cards', () => {
+  it('lands exactly on each card', () => {
+    for (const p of [0, 1, 2, 7]) expect(restOnCards(p)).toBeCloseTo(p);
+  });
+
+  it('lingers near each card and moves faster between them, so a stop between two lands near one', () => {
+    expect(restOnCards(3.3)).toBeLessThan(3.2);
+    expect(restOnCards(3.7)).toBeGreaterThan(3.8);
+    expect(restOnCards(3.5)).toBeCloseTo(3.5);
+  });
+
+  it('never goes backwards as you scroll forwards', () => {
+    let previous = -Infinity;
+    for (let p = 0; p <= 4; p += 0.05) {
+      const value = restOnCards(p);
+      expect(value).toBeGreaterThanOrEqual(previous);
+      previous = value;
+    }
   });
 });
