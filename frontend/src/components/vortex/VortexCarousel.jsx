@@ -18,7 +18,9 @@ export default function VortexCarousel({ items, onOpen }) {
             aria-label={`${item.label}: ${item.line}`}
             className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[20px] border border-cream/15 text-left"
           >
-            <CategoryArt item={item} className="absolute inset-0 transition-transform duration-500 group-hover:scale-105" />
+            <span className="absolute inset-0">
+              <CategoryArt item={item} className="size-full transition-transform duration-500 group-hover:scale-105" />
+            </span>
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/95 to-transparent p-5 pt-20">
               <span className="block font-display text-2xl font-extrabold text-cream">{item.label}</span>
               <span className="mt-1 block text-cream/80">{item.line}</span>

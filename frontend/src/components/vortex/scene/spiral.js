@@ -29,7 +29,7 @@ export function cardPlacement(index, progress, spiral = SPIRAL) {
 
   let opacity = 1;
   if (d <= -1 || d >= spiral.visibleAhead) opacity = 0;
-  else if (d < 0) opacity = Math.max(0, 1 + d * 1.6); // passed cards fade quickly
+  else if (d < -0.25) opacity = Math.max(0, (0.85 + d) / 0.6); // passed cards stay solid briefly, then fade
   else if (d > spiral.visibleAhead - 1) opacity = spiral.visibleAhead - d;
 
   return {
