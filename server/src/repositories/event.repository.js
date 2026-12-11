@@ -92,4 +92,41 @@ async function findById(id, { connection = pool, forUpdate = false } = {}) {
   return rows[0] ? toEvent(rows[0]) : null;
 }
 
-module.exports = { toEvent, list, search, findById };
+/** True if another event (deleted ones included: codes are never reused) already has this code. */
+async function isCodeTaken(code, { exceptId = null, connection = pool } = {}) {
+  const [rows] = await connection.query('SELECT id FROM events WHERE event_code = ? AND id <> ? LIMIT 1', [code, exceptId ?? 0]);
+  return rows.length > 0;
+}
+
+/** New event: total and available seats start equal. */
+async function insert({ eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable }) {
+  const [result] = await pool.query(
+    `INSERT INTO events (event_code, name, venue, category, event_date, ticket_price, total_seats, available_seats)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [eventCode, name, venue, category, new Date(dateTime), ticketPrice, seatsAvailable, seatsAvailable],
+  );
+  return result.insertId;
+}
+
+/** Updates event details. Seat columns are deliberately not here. */
+async function updateDetails(id, { eventCode, name, venue, category, dateTime, ticketPrice }, { connection = pool } = {}) {
+  await connection.query(
+    'UPDATE events SET event_code = ?, name = ?, venue = ?, category = ?, event_date = ?, ticket_price = ? WHERE id = ?',
+    [eventCode, name, venue, category, new Date(dateTime), ticketPrice, id],
+  );
+}
+
+async function softDelete(id, { connection = pool } = {}) {
+  await connection.query('UPDATE events SET deleted_at = CURRENT_TIMESTAMP(3) WHERE id = ?', [id]);
+}
+
+/** Raises capacity and availability together, in one statement. */
+async function addSeats(id, seats, { connection = pool } = {}) {
+  await connection.query('UPDATE events SET total_seats = total_seats + ?, available_seats = available_seats + ? WHERE id = ?', [
+    seats,
+    seats,
+    id,
+  ]);
+}
+
+module.exports = { toEvent, list, search, findById, isCodeTaken, insert, updateDetails, softDelete, addSeats };

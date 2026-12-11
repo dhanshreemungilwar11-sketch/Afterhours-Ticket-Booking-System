@@ -23,4 +23,31 @@ async function getOne(req, res) {
   return sendSuccess(res, { message: 'Event loaded', data: event });
 }
 
-module.exports = { list, search, getOne, NOT_FOUND };
+// matchedData(req) returns only the fields listed in the validator, already
+// trimmed and normalised. Anything else in the body (id, totalSeats, role...)
+// is dropped here, which is what protects against mass assignment.
+
+async function create(req, res) {
+  const event = await eventService.createEvent(matchedData(req, { locations: ['body'] }));
+  return sendSuccess(res, { status: 201, message: 'Event created', data: event });
+}
+
+async function update(req, res) {
+  const id = parseId(req.params.id, NOT_FOUND);
+  const event = await eventService.updateEvent(id, matchedData(req, { locations: ['body'] }));
+  return sendSuccess(res, { message: 'Event updated', data: event });
+}
+
+async function remove(req, res) {
+  await eventService.deleteEvent(parseId(req.params.id, NOT_FOUND));
+  return sendSuccess(res, { message: 'Event deleted', data: null });
+}
+
+async function addSeats(req, res) {
+  const id = parseId(req.params.id, NOT_FOUND);
+  const { seats } = matchedData(req, { locations: ['body'] });
+  const event = await eventService.addSeats(id, seats);
+  return sendSuccess(res, { message: `Added ${seats} seats`, data: event });
+}
+
+module.exports = { list, search, getOne, create, update, remove, addSeats, NOT_FOUND };

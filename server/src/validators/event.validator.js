@@ -1,4 +1,4 @@
-const { query } = require('express-validator');
+const { body, query } = require('express-validator');
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -54,4 +54,80 @@ const searchRules = [
     }),
 ];
 
-module.exports = { CATEGORIES, listRules, searchRules, toBoundary };
+// ---------- request bodies (admin) ----------
+
+const MAX_PRICE = 9999999.99;
+const MAX_SEATS = 100000;
+
+const isWholeNumber = (value, min, max) => typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+
+/** A JSON number >= 0 with at most 2 decimals. Text like "500" is rejected: the client must send a number. */
+function isMoney(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > MAX_PRICE) return false;
+  return Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+}
+
+const eventDetailsRules = [
+  body('eventCode')
+    .exists({ values: 'falsy' })
+    .withMessage('Enter an event code.')
+    .bail()
+    .isString()
+    .trim()
+    .matches(/^[A-Za-z0-9-]{3,20}$/)
+    .withMessage('Event code must be 3–20 letters, numbers or dashes.')
+    .customSanitizer((code) => code.toUpperCase()),
+  body('name')
+    .exists({ values: 'falsy' })
+    .withMessage('Enter the event name.')
+    .bail()
+    .isString()
+    .trim()
+    .isLength({ min: 2, max: 150 })
+    .withMessage('Event name must be 2–150 characters.'),
+  body('venue')
+    .exists({ values: 'falsy' })
+    .withMessage('Enter the venue.')
+    .bail()
+    .isString()
+    .trim()
+    .isLength({ min: 2, max: 200 })
+    .withMessage('Venue must be 2–200 characters.'),
+  body('category').isIn(CATEGORIES).withMessage(`Category must be one of: ${CATEGORIES.join(', ')}.`),
+  body('dateTime')
+    .exists({ values: 'falsy' })
+    .withMessage('Choose a date and time.')
+    .bail()
+    .isISO8601({ strict: true, strictSeparator: true })
+    .withMessage('dateTime must be an ISO date-time, like 2026-12-31T19:30:00.000Z.')
+    .bail()
+    .custom((value) => {
+      if (new Date(value) <= new Date()) throw new Error('The event must be in the future.');
+      return true;
+    }),
+  body('ticketPrice').custom(isMoney).withMessage('Ticket price must be a number of 0 or more, with up to 2 decimals.'),
+];
+
+const createEventRules = [
+  ...eventDetailsRules,
+  body('seatsAvailable')
+    .custom((value) => isWholeNumber(value, 1, MAX_SEATS))
+    .withMessage(`A new event needs a whole number of seats from 1 to ${MAX_SEATS}.`),
+];
+
+// Seats can't be set on update: total and available seats must stay in step with bookings.
+const SEAT_FIELD_MESSAGE = 'Seats can’t be changed here. Use Add seats instead.';
+const updateEventRules = [
+  ...eventDetailsRules,
+  body('seatsAvailable').not().exists().withMessage(SEAT_FIELD_MESSAGE),
+  body('totalSeats').not().exists().withMessage(SEAT_FIELD_MESSAGE),
+  body('availableSeats').not().exists().withMessage(SEAT_FIELD_MESSAGE),
+];
+
+const addSeatsRules = [
+  body('seats')
+    .custom((value) => isWholeNumber(value, 1, MAX_SEATS))
+    .withMessage(`Seats to add must be a whole number from 1 to ${MAX_SEATS}.`),
+];
+
+module.exports = { CATEGORIES, listRules, searchRules, createEventRules, updateEventRules, addSeatsRules, toBoundary };

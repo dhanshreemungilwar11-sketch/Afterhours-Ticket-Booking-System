@@ -1,8 +1,15 @@
 const { Router } = require('express');
 const controller = require('../controllers/event.controller');
 const authenticate = require('../middleware/authenticate');
+const authorize = require('../middleware/authorize');
 const validate = require('../middleware/validate');
-const { listRules, searchRules } = require('../validators/event.validator');
+const {
+  listRules,
+  searchRules,
+  createEventRules,
+  updateEventRules,
+  addSeatsRules,
+} = require('../validators/event.validator');
 
 const router = Router();
 
@@ -13,5 +20,13 @@ router.get('/', validate(listRules), controller.list);
 // /search must come before /:id, or Express would treat "search" as an id.
 router.get('/search', validate(searchRules), controller.search);
 router.get('/:id', controller.getOne);
+
+// Admin only. The role check happens before validation, so customers get a
+// 403 rather than learning which fields would have been invalid.
+const adminOnly = authorize('admin');
+router.post('/', adminOnly, validate(createEventRules), controller.create);
+router.put('/:id', adminOnly, validate(updateEventRules), controller.update);
+router.delete('/:id', adminOnly, controller.remove);
+router.post('/:id/add-seats', adminOnly, validate(addSeatsRules), controller.addSeats);
 
 module.exports = router;
