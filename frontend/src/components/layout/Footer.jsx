@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { IS_MOCK } from '../../services/config';
 import Logo from '../ui/Logo';
 
 export default function Footer() {
@@ -32,7 +31,6 @@ export default function Footer() {
       </div>
       <div className="mx-auto flex max-w-7xl flex-col gap-2 border-t border-dusk-line px-5 py-6 text-xs text-smoke sm:flex-row sm:justify-between">
         <p>AFTERHOURS, built for the Incubyte TDD kata.</p>
-        {IS_MOCK && <p>Running on development mock data. No real events or payments.</p>}
       </div>
     </footer>
   );

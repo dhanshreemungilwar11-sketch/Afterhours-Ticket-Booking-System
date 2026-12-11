@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../context/ToastContext';
-import { IS_MOCK } from '../../services/config';
 import { ADMIN_LINKS, CUSTOMER_LINKS } from '../../routes/navigation';
 import { cn } from '../../utils/format';
 import Logo from '../ui/Logo';
@@ -38,14 +37,6 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-dusk-line/60 bg-midnight/90 backdrop-blur">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5">
         <Logo to={isAdmin ? '/admin' : '/'} />
-        {IS_MOCK && (
-          <span
-            className="hidden rounded-full border border-amber/40 px-2.5 py-0.5 text-xs font-medium text-amber sm:inline"
-            title="Running on the development mock API. Set VITE_API_MODE=live to use the real backend."
-          >
-            Demo data
-          </span>
-        )}
 
         {/* On admin pages at large widths the sidebar takes over these links. */}
         <ul className={cn('ml-auto hidden items-center gap-1 md:flex', isAdmin && location.pathname.startsWith('/admin') && 'lg:hidden')}>
