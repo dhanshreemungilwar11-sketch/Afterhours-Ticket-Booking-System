@@ -1,26 +1,18 @@
 /*
   One shared MySQL connection pool for the whole app.
 
-  - timezone 'Z': JavaScript Dates are written and read as UTC.
-  - Each new connection also sets its session time zone to UTC, so
-    CURRENT_TIMESTAMP defaults in the schema are UTC too.
-  - decimalNumbers: DECIMAL columns (prices) come back as numbers, not strings.
+  Connection settings come from buildConnectionOptions (UTC dates, numeric
+  DECIMALs, TLS or key retrieval). Each new connection also sets its session
+  time zone to UTC, so CURRENT_TIMESTAMP defaults in the schema are UTC too.
 */
 import mysql, { type Pool, type PoolConnection } from 'mysql2/promise';
 import config from './environment';
+import { buildConnectionOptions } from './databaseOptions';
 
 export const pool: Pool = mysql.createPool({
-  host: config.db.host,
-  port: config.db.port,
-  user: config.db.user,
-  password: config.db.password,
-  database: config.db.name,
-  ssl: config.db.ssl ? { rejectUnauthorized: true } : undefined,
+  ...buildConnectionOptions(config.db),
   waitForConnections: true,
   connectionLimit: 10,
-  timezone: 'Z',
-  decimalNumbers: true,
-  dateStrings: false,
 });
 
 pool.pool.on('connection', (connection) => {

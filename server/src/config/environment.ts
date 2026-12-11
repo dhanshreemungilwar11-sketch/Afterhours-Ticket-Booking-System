@@ -35,7 +35,7 @@ export interface Config {
   isProduction: boolean;
   isTest: boolean;
   port: number;
-  db: { host: string; port: number; user: string; password: string; name: string; ssl: boolean };
+  db: { host: string; port: number; user: string; password: string; name: string; ssl: boolean; allowPublicKeyRetrieval: boolean };
   jwt: { secret: string; expiresIn: string };
   clientUrls: string[];
   bcryptRounds: number;
@@ -54,6 +54,7 @@ const config: Config = {
     password: process.env.DB_PASSWORD ?? '',
     name: required('DB_NAME'),
     ssl: process.env.DB_SSL === 'true',
+    allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
   },
   jwt: {
     secret: required('JWT_SECRET'),

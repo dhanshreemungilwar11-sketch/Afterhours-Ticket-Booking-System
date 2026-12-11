@@ -6,21 +6,14 @@ import fs from 'fs';
 import path from 'path';
 import mysql from 'mysql2/promise';
 import config from '../src/config/environment';
+import { buildConnectionOptions } from '../src/config/databaseOptions';
 
 const SCHEMA_PATH = path.join(__dirname, 'schema.sql');
 
 export async function applySchema({ reset = false }: { reset?: boolean } = {}): Promise<void> {
   if (reset && config.isProduction) throw new Error('Refusing to drop tables in production.');
 
-  const connection = await mysql.createConnection({
-    host: config.db.host,
-    port: config.db.port,
-    user: config.db.user,
-    password: config.db.password,
-    database: config.db.name,
-    ssl: config.db.ssl ? { rejectUnauthorized: true } : undefined,
-    multipleStatements: true,
-  });
+  const connection = await mysql.createConnection({ ...buildConnectionOptions(config.db), multipleStatements: true });
 
   try {
     if (reset) {
