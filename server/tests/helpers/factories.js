@@ -33,7 +33,8 @@ function tokenFor(user, { expiresIn = '1h', secret = config.jwt.secret, role = u
 }
 
 const DAY = 24 * 60 * 60 * 1000;
-const inDays = (days) => new Date(Date.now() + days * DAY);
+// Whole seconds: event_date is DATETIME(0), and MySQL rounds fractional seconds.
+const inDays = (days) => new Date(Math.floor((Date.now() + days * DAY) / 1000) * 1000);
 
 async function createEvent(overrides = {}) {
   const seats = overrides.seats ?? 100;

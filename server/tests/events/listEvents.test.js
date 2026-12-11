@@ -37,7 +37,7 @@ describe('GET /api/events', () => {
       name: event.name,
       venue: event.venue,
       category: 'concert',
-      dateTime: event.event_date.toISOString().replace(/\.\d{3}Z$/, '.000Z'),
+      dateTime: event.event_date.toISOString(),
       ticketPrice: 799.5,
       totalSeats: 150,
       seatsAvailable: 120,

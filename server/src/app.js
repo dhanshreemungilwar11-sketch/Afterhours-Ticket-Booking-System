@@ -8,6 +8,7 @@ const cors = require('cors');
 const config = require('./config/environment');
 const healthRoutes = require('./routes/health.routes');
 const authRoutes = require('./routes/auth.routes');
+const eventRoutes = require('./routes/event.routes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 /** Builds a fresh app. Options exist so tests can, e.g., use a tighter rate limit. */
@@ -28,6 +29,7 @@ function createApp({ authRateLimit = config.authRateLimit } = {}) {
 
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes({ rateLimit: authRateLimit }));
+  app.use('/api/events', eventRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
