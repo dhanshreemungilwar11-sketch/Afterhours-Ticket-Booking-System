@@ -61,6 +61,10 @@ export default function VortexHero() {
   const [webgl] = useState(supportsWebGL);
   const [failed, setFailed] = useState(false);
   const use3D = webgl && !failed;
+  const fail = useCallback((error) => {
+    console.warn('3D vortex unavailable, showing the carousel instead.', error);
+    setFailed(true);
+  }, []);
 
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(-1);
@@ -157,7 +161,7 @@ export default function VortexHero() {
     >
       <div className="sticky top-0 h-svh overflow-hidden">
         <div className="absolute inset-0">
-          <SceneBoundary onError={() => setFailed(true)}>
+          <SceneBoundary onError={fail}>
             <Suspense fallback={null}>
               <VortexCanvas
                 items={items}
@@ -166,7 +170,7 @@ export default function VortexHero() {
                 labelRef={labelRef}
                 onHover={setHovered}
                 onSelect={setPreview}
-                onError={() => setFailed(true)}
+                onError={fail}
                 onReady={onReady}
               />
             </Suspense>

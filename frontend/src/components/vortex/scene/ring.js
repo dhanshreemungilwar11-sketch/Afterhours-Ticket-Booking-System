@@ -6,7 +6,7 @@
   left, nearest the camera and largest. For a card, d = its distance from the current
   card round the ring (shortest way, so the ring loops):
     d = 0       the current card
-    |d| = n/2   the card opposite, furthest back and dimmest
+    |d| = n/2   the card opposite, furthest back and darkest
 */
 
 export const RING = {
@@ -41,7 +41,8 @@ export function ringPlacement(index, progress, total, ring = RING) {
     y: Math.sin(angle) * ring.radius * ring.squash,
     z: (facing - 0.5) * 2 * ring.depth + emphasis * ring.lift,
     scale: 1 + emphasis * (ring.activeScale - 1),
-    opacity: 0.45 + 0.55 * facing,
+    opacity: 1, // cards are always solid
+    brightness: 0.55 + 0.45 * facing, // cards at the back are darker, not see-through
     rotX: Math.sin(angle) * 0.28, // cards above and below tip towards the light
     rotY: -Math.cos(angle) * ring.turn * (1 - 0.6 * emphasis), // outer edge comes forward; the current card faces you
     rotZ: -Math.sin(angle) * 0.12, // a slight lean with the curve

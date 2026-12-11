@@ -37,34 +37,44 @@ import { ringPlacement } from './ring';
 const CARD_W = 1.4;
 const CARD_H = 1.05;
 
-/** Light rays for the centre: thin streaks of different lengths fanning out from the middle. */
+/**
+ * Starburst for the centre light, like a bright lamp seen through a lens: many fine
+ * streaks of different lengths, a few long spikes, all fading out from the middle.
+ */
 function raysTexture() {
-  const size = 512;
+  const size = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   ctx.translate(size / 2, size / 2);
   ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 72; i += 1) {
-    const angle = (i / 72) * Math.PI * 2 + Math.random() * 0.05;
-    const length = size * (0.22 + Math.random() * 0.28);
-    const width = 0.6 + Math.random() * 1.8;
-    const g = ctx.createLinearGradient(0, 0, Math.cos(angle) * length, Math.sin(angle) * length);
-    g.addColorStop(0, `rgba(255,240,225,${0.35 + Math.random() * 0.4})`);
-    g.addColorStop(1, 'rgba(255,240,225,0)');
+  const streak = (angle, length, width, alpha) => {
+    const x = Math.cos(angle) * length;
+    const y = Math.sin(angle) * length;
+    const g = ctx.createLinearGradient(0, 0, x, y);
+    g.addColorStop(0, `rgba(255,244,232,${alpha})`);
+    g.addColorStop(0.35, `rgba(255,214,190,${alpha * 0.45})`);
+    g.addColorStop(1, 'rgba(255,200,170,0)');
     ctx.strokeStyle = g;
     ctx.lineWidth = width;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(angle) * length, Math.sin(angle) * length);
+    ctx.lineTo(x, y);
     ctx.stroke();
+  };
+  for (let i = 0; i < 140; i += 1) {
+    streak(Math.random() * Math.PI * 2, size * (0.12 + Math.random() * 0.22), 0.6 + Math.random() * 1.1, 0.25 + Math.random() * 0.45);
+  }
+  for (let i = 0; i < 10; i += 1) {
+    streak((i / 10) * Math.PI * 2 + Math.random() * 0.2, size * (0.36 + Math.random() * 0.12), 1.4, 0.7);
   }
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return texture;
 }
 
+/** Soft round glow (white; tinted per sprite). */
 function glowTexture() {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -76,6 +86,24 @@ function glowTexture() {
   g.addColorStop(0.18, 'rgba(255,255,255,0.55)');
   g.addColorStop(0.5, 'rgba(255,255,255,0.12)');
   g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+/** A faint ring round the light, like lens glare. */
+function glareRingTexture() {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.36, size / 2, size / 2, size * 0.5);
+  g.addColorStop(0, 'rgba(255,220,200,0)');
+  g.addColorStop(0.5, 'rgba(255,220,200,0.5)');
+  g.addColorStop(1, 'rgba(255,220,200,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
   const texture = new CanvasTexture(canvas);
@@ -128,7 +156,7 @@ export class VortexScene {
     this.renderer.outputColorSpace = SRGBColorSpace;
 
     this.scene = new Scene();
-    this.scene.fog = new Fog(HEX.ink, 7, 16);
+    this.scene.fog = new Fog(HEX.ink, 9, 22);
     this.camera = new PerspectiveCamera(45, 1, 0.1, 80);
     this.camera.position.set(0, 0, 9);
     this.camera.lookAt(0, 0, 0);
@@ -159,19 +187,26 @@ export class VortexScene {
   buildCentre() {
     this.glowMap = glowTexture();
     this.raysMap = raysTexture();
+    this.glareMap = glareRingTexture();
     const additive = { blending: AdditiveBlending, depthWrite: false, fog: false, transparent: true };
+    const sprite = (map, color, opacity, size) => {
+      const s = new Sprite(new SpriteMaterial({ map, color: new Color(color), opacity, ...additive }));
+      s.scale.set(size, size, 1);
+      return s;
+    };
 
-    // One light source in the middle: a white core, a soft warm halo and faint rays.
-    this.halo = new Sprite(new SpriteMaterial({ map: this.glowMap, color: new Color('#ffcfb0'), opacity: 0.5, ...additive }));
-    this.halo.scale.set(3.2, 3.2, 1);
-    this.core = new Sprite(new SpriteMaterial({ map: this.glowMap, color: new Color('#ffffff'), ...additive }));
-    this.core.scale.set(1.1, 1.1, 1);
-    this.rays = new Sprite(new SpriteMaterial({ map: this.raysMap, color: new Color('#ffe9dc'), opacity: 0.32, ...additive }));
-    this.rays.scale.set(4.6, 4.6, 1);
+    // One lamp in the middle, as in the reference: a dim warm wash over the dark,
+    // a soft peach halo, a white-hot core, a starburst and a faint glare ring.
+    this.ambient = sprite(this.glowMap, '#6b2412', 0.55, 13);
+    this.halo = sprite(this.glowMap, '#ffc8a8', 0.65, 3.6);
+    this.core = sprite(this.glowMap, '#ffffff', 1, 1.25);
+    this.hot = sprite(this.glowMap, '#ffffff', 0.9, 0.55);
+    this.rays = sprite(this.raysMap, '#ffffff', 0.85, 6.2);
+    this.glare = sprite(this.glareMap, '#ffd8c4', 0.18, 2.4);
 
     const centre = new Group();
     centre.position.z = -0.6;
-    centre.add(this.rays, this.halo, this.core);
+    centre.add(this.ambient, this.rays, this.halo, this.glare, this.core, this.hot);
     this.centre = centre;
     this.scene.add(centre);
   }
@@ -315,6 +350,7 @@ export class VortexScene {
       object.geometry?.dispose();
     });
     this.glowMap.dispose();
+    this.glareMap.dispose();
     this.frameMap.dispose();
     this.raysMap.dispose();
     this.renderer.dispose();
@@ -360,11 +396,7 @@ export class VortexScene {
   pick() {
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const hits = this.raycaster.intersectObjects(this.meshes, false);
-    for (const hit of hits) {
-      const { index } = hit.object.userData;
-      if (this.cards[index].material.opacity > 0.3) return index;
-    }
-    return -1;
+    return hits.length > 0 ? hits[0].object.userData.index : -1;
   }
 
   setHovered(index) {
@@ -410,9 +442,10 @@ export class VortexScene {
       card.group.position.set(place.x, place.y + Math.sin(t * 0.7 + i * 1.3) * 0.04 * drift, place.z + h * 0.6);
       card.group.rotation.set(place.rotX * keep, place.rotY * keep, place.rotZ * keep);
       card.group.scale.setScalar(place.scale * (1 + h * 0.06));
-      card.material.opacity = place.opacity * (1 - this.dimAmount * 0.75);
-      card.edge.material.opacity = card.material.opacity;
-      card.edge.material.color.copy(this.paper).lerp(this.ember, Math.max(place.emphasis, h));
+      const light = Math.min(1, place.brightness + h * 0.3) * (1 - this.dimAmount * 0.65);
+      card.material.opacity = place.opacity;
+      card.material.color.setScalar(light);
+      card.edge.material.color.copy(this.paper).lerp(this.ember, Math.max(place.emphasis, h)).multiplyScalar(light);
     }
 
     // The light: rays turn slowly, the halo breathes.
