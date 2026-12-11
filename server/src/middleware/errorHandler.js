@@ -12,7 +12,6 @@ function notFoundHandler(req, _res, next) {
   the server and the client only sees a generic message: no stack traces,
   SQL or configuration ever leave the server.
 */
-// eslint-disable-next-line no-unused-vars
 function errorHandler(error, _req, res, _next) {
   if (error instanceof ApiError) {
     const body = { success: false, code: error.code, message: error.message };
