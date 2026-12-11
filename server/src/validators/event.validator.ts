@@ -110,6 +110,28 @@ const eventDetailsRules = [
       return true;
     }),
   body('ticketPrice').custom(isMoney).withMessage('Ticket price must be a number of 0 or more, with up to 2 decimals.'),
+  // Optional. Missing, null or "" means "no photo"; otherwise a secure (https) link only.
+  body('imageUrl')
+    .optional({ values: 'falsy' })
+    .isString()
+    .withMessage('Image URL must be text.')
+    .bail()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('Image URL must be at most 500 characters.')
+    .bail()
+    .isURL({ protocols: ['https'], require_protocol: true, require_valid_protocol: true })
+    .withMessage('Image URL must be a full https:// link.'),
+  // Optional. Blank after trimming counts as no description.
+  body('description')
+    .optional({ values: 'falsy' })
+    .isString()
+    .withMessage('Description must be text.')
+    .bail()
+    .trim()
+    .isLength({ max: 2000 })
+    .withMessage('Description must be at most 2,000 characters.')
+    .customSanitizer((text: string) => (text === '' ? null : text)),
 ];
 
 export const createEventRules = [

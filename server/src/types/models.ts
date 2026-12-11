@@ -24,6 +24,8 @@ export interface Event {
   ticketPrice: number;
   totalSeats: number;
   seatsAvailable: number;
+  imageUrl: string | null;
+  description: string | null;
 }
 
 export interface Booking {
@@ -46,6 +48,8 @@ export interface EventDetails {
   category: Category;
   dateTime: string;
   ticketPrice: number;
+  imageUrl?: string | null;
+  description?: string | null;
 }
 
 export interface NewEvent extends EventDetails {

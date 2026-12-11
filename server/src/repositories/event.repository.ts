@@ -8,7 +8,7 @@ import type { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/prom
 import { pool, type Queryable } from '../config/database';
 import type { Category, Event, EventDetails, NewEvent } from '../types/models';
 
-const COLUMNS = 'id, event_code, name, venue, category, event_date, ticket_price, total_seats, available_seats';
+const COLUMNS = 'id, event_code, name, venue, category, event_date, ticket_price, total_seats, available_seats, image_url, description';
 
 export interface EventRow extends RowDataPacket {
   id: number;
@@ -20,6 +20,8 @@ export interface EventRow extends RowDataPacket {
   ticket_price: number;
   total_seats: number;
   available_seats: number;
+  image_url: string | null;
+  description: string | null;
 }
 
 /** Row -> the event object the API exposes (camelCase, ISO date in UTC). */
@@ -34,6 +36,8 @@ export function toEvent(row: EventRow): Event {
     ticketPrice: row.ticket_price,
     totalSeats: row.total_seats,
     seatsAvailable: row.available_seats,
+    imageUrl: row.image_url ?? null,
+    description: row.description ?? null,
   };
 }
 
@@ -137,30 +141,39 @@ export async function isCodeTaken(
 }
 
 /** New event: total and available seats start equal. */
-export async function insert({ eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable }: NewEvent): Promise<number> {
+export async function insert({
+  eventCode,
+  name,
+  venue,
+  category,
+  dateTime,
+  ticketPrice,
+  seatsAvailable,
+  imageUrl,
+  description,
+}: NewEvent): Promise<number> {
   const [result] = await pool.query<ResultSetHeader>(
-    `INSERT INTO events (event_code, name, venue, category, event_date, ticket_price, total_seats, available_seats)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [eventCode, name, venue, category, new Date(dateTime), ticketPrice, seatsAvailable, seatsAvailable],
+    `INSERT INTO events (event_code, name, venue, category, event_date, ticket_price, total_seats, available_seats, image_url, description)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [eventCode, name, venue, category, new Date(dateTime), ticketPrice, seatsAvailable, seatsAvailable, imageUrl ?? null, description ?? null],
   );
   return result.insertId;
 }
 
-/** Updates event details. Seat columns are deliberately not here. */
+/**
+ * Updates event details (a PUT replaces them: a missing imageUrl or description clears it).
+ * Seat columns are deliberately not here.
+ */
 export async function updateDetails(
   id: number,
-  { eventCode, name, venue, category, dateTime, ticketPrice }: EventDetails,
+  { eventCode, name, venue, category, dateTime, ticketPrice, imageUrl, description }: EventDetails,
   { connection = pool }: { connection?: Queryable } = {},
 ): Promise<void> {
-  await connection.query('UPDATE events SET event_code = ?, name = ?, venue = ?, category = ?, event_date = ?, ticket_price = ? WHERE id = ?', [
-    eventCode,
-    name,
-    venue,
-    category,
-    new Date(dateTime),
-    ticketPrice,
-    id,
-  ]);
+  await connection.query(
+    `UPDATE events SET event_code = ?, name = ?, venue = ?, category = ?, event_date = ?, ticket_price = ?,
+       image_url = ?, description = ? WHERE id = ?`,
+    [eventCode, name, venue, category, new Date(dateTime), ticketPrice, imageUrl ?? null, description ?? null, id],
+  );
 }
 
 export async function softDelete(id: number, { connection = pool }: { connection?: Queryable } = {}): Promise<void> {

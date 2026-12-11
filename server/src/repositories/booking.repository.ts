@@ -13,7 +13,7 @@ const BOOKING_WITH_EVENT = `
   SELECT b.id, b.booking_ref, b.user_id, b.tickets, b.unit_price, b.total_price, b.status,
          b.booking_date, b.cancelled_at,
          e.id AS event_id, e.event_code, e.name, e.venue, e.category, e.event_date,
-         e.ticket_price, e.total_seats, e.available_seats
+         e.ticket_price, e.total_seats, e.available_seats, e.image_url, e.description
   FROM bookings b
   JOIN events e ON e.id = b.event_id`;
 

@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS events (
   ticket_price    DECIMAL(10,2) NOT NULL,
   total_seats     INT UNSIGNED  NOT NULL,                   -- capacity
   available_seats INT UNSIGNED  NOT NULL,                   -- UNSIGNED: can never go negative
+  image_url       VARCHAR(500)  NULL,                       -- optional https photo URL
+  description     TEXT          NULL,                       -- optional, up to 2,000 characters (validated in the API)
   deleted_at      DATETIME(3)   NULL,                       -- soft delete keeps booking history intact
   created_at      DATETIME(3)   NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_at      DATETIME(3)   NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
