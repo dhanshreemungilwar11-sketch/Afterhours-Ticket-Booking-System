@@ -12,6 +12,16 @@ describe('Event discovery', () => {
     expect(screen.queryByText('Nagpur Quiz Night')).not.toBeInTheDocument();
   });
 
+  it("shows each event's own photo on its card", async () => {
+    await signIn();
+    renderApp('/events');
+    await screen.findByText('Midnight Jazz on the Lake');
+    const card = screen.getByRole('article', { name: /Midnight Jazz on the Lake/ });
+    const photo = card.querySelector('img');
+    expect(photo).not.toBeNull();
+    expect(photo.getAttribute('src')).toMatch(/^https:\/\/images\.unsplash\.com\//);
+  });
+
   it('searches by name through the search endpoint', async () => {
     await signIn();
     const { user } = renderApp('/events');
