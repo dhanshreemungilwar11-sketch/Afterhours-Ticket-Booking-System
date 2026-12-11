@@ -156,3 +156,30 @@ offers a scope choice so the core assessment work isn't put at risk.
 | Which events are "featured" | **The next upcoming events**, soonest first: up to 12 on desktop, 8 on tablet, 6 on mobile. No backend change. |
 | 3D stack | **Plain Three.js** in one `VortexScene` class, lazy-loaded on the landing page only. |
 | Scope | **Core vortex first:** spiral, scroll travel, hover, preview panel, index, progress rail, fallback carousel and reduced motion. Extra polish (glints, light rays, film grain) comes later if time allows. |
+
+## 12. Change of direction: a category vortex (11 Dec 2026)
+
+After the plan above, the vortex was changed to show **the four categories instead of events**:
+three photos per category, twelve cards on wide screens and eight on tablets and phones.
+
+- **Why:** categories never change, so the vortex needs no upkeep, never looks empty, and works the
+  same for guests and logged-in visitors without touching the protected events API.
+- **What each card does:** opens a preview of the category with a link to Discover filtered to it.
+  Guests are asked to log in first and land on that page afterwards.
+- **What it loses:** real event names, dates and prices aren't in the hero. They're on Discover.
+
+### Status: core vortex built
+
+Spiral and scroll travel (lingering on each card), hover lift with a following label, click to
+preview, progress rail, index of every card, current-card counter, category-tinted centre glow,
+dust and rings, carousel fallback without WebGL, reduced motion, phone and tablet layouts.
+Three.js loads lazily as its own chunk (135 kB gzipped), only on the landing page.
+
+Checked: 27 unit and component tests (spiral maths, card data, hero, fallback, preview, rail,
+index), plus a real-browser run in Chromium with software WebGL at 1440x900 and 390x844 (scene
+renders, scroll advances the counter, hover label, click opens the preview, Escape closes, rail
+travel, canvas removed on leaving the page, reduced motion, no-WebGL fallback).
+
+Not checked here: real photos on the cards (images.unsplash.com is blocked in this workspace and
+in the claude.ai preview), so screenshots show the fallback art. Not built yet: glints, light rays
+and film grain.
