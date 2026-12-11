@@ -43,7 +43,20 @@ async function ensureAdmin(details: AdminDetails): Promise<{ created: boolean; e
   return { created: true, email, role: 'admin' };
 }
 
-type SampleEvent = [code: string, name: string, venue: string, category: Category, date: Date, price: number, seats: number];
+type SampleEvent = [
+  code: string,
+  name: string,
+  venue: string,
+  category: Category,
+  date: Date,
+  price: number,
+  seats: number,
+  photoId: string,
+  description: string,
+];
+
+// Free Unsplash photos, the same ones the frontend's dev mock uses (frontend/src/assets/photos.js).
+const photo = (id: string): string => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1600&q=80`;
 
 /** Sample events, dated relative to today so they're always upcoming. */
 function sampleEvents(): SampleEvent[] {
@@ -53,14 +66,14 @@ function sampleEvents(): SampleEvent[] {
     return d;
   };
   return [
-    ['NGP-JAZZ-01', 'Midnight Jazz on the Lake', 'Futala Lake Amphitheatre, Nagpur', 'concert', at(3, 15, 30), 799, 140],
-    ['PUN-DEVCON-26', 'DevCon Pune: Shipping AI Products', 'JW Marriott, Pune', 'conference', at(6, 4, 30), 1499, 12],
-    ['VCA-T20-FINAL', 'Vidarbha T20 League Final', 'VCA Stadium, Jamtha', 'sports', at(9, 14), 450, 300],
-    ['MUM-HAMLET', 'Hamlet, Retold in Bombay', 'Prithvi Theatre, Mumbai', 'theatre', at(12, 13, 30), 650, 86],
-    ['NGP-INDIE-NITE', 'Indie Night: Five Bands, One Stage', 'Suresh Bhat Auditorium, Nagpur', 'concert', at(15, 14, 30), 999, 300],
-    ['MUM-DESIGNWK', 'Mumbai Design Week Talks', 'NCPA, Mumbai', 'conference', at(19, 5, 30), 0, 220],
-    ['PUN-HALFMARA', 'Pune Half Marathon', 'Shaniwar Wada start line, Pune', 'sports', at(24, 0, 30), 1200, 18],
-    ['NGP-NATAK-07', 'Ek Sham Natak Ke Naam', 'Vasantrao Deshpande Hall, Nagpur', 'theatre', at(30, 13), 300, 410],
+    ['NGP-JAZZ-01', 'Midnight Jazz on the Lake', 'Futala Lake Amphitheatre, Nagpur', 'concert', at(3, 15, 30), 799, 140, 'photo-1415201364774-f6f0bb35f28f', 'Saxophones, a double bass and the lake at midnight. Three local jazz trios play back-to-back sets on the open-air amphitheatre steps.'],
+    ['PUN-DEVCON-26', 'DevCon Pune: Shipping AI Products', 'JW Marriott, Pune', 'conference', at(6, 4, 30), 1499, 12, 'photo-1540575467063-178a50c2df87', 'A day of talks from teams who have shipped AI features to real users: what worked, what broke and what they would do differently. Lunch included.'],
+    ['VCA-T20-FINAL', 'Vidarbha T20 League Final', 'VCA Stadium, Jamtha', 'sports', at(9, 14), 450, 300, 'photo-1675693303492-9a5bc898bf94', 'The league decider under lights. Two unbeaten sides, one trophy, and a stadium that has been sold out for weeks.'],
+    ['MUM-HAMLET', 'Hamlet, Retold in Bombay', 'Prithvi Theatre, Mumbai', 'theatre', at(12, 13, 30), 650, 86, 'photo-1503095396549-807759245b35', "Shakespeare's tragedy moved to 1970s Bombay, performed in English and Hindustani. Ninety minutes, no interval."],
+    ['NGP-INDIE-NITE', 'Indie Night: Five Bands, One Stage', 'Suresh Bhat Auditorium, Nagpur', 'concert', at(15, 14, 30), 999, 300, 'photo-1506157786151-b8491531f063', "Five of the city's best independent bands on one stage, from math-rock to synth-pop. Doors open an hour early for the food stalls."],
+    ['MUM-DESIGNWK', 'Mumbai Design Week Talks', 'NCPA, Mumbai', 'conference', at(19, 5, 30), 0, 220, 'photo-1505373877841-8d25f7d46678', 'Short talks from product, type and spatial designers on how they work. Free entry, but seats are limited, so book to be sure.'],
+    ['PUN-HALFMARA', 'Pune Half Marathon', 'Shaniwar Wada start line, Pune', 'sports', at(24, 0, 30), 1200, 18, 'photo-1452626038306-9aae5e071dd3', '21.1 km through the old city at sunrise, starting at Shaniwar Wada. Timing chip, medal and breakfast for every finisher.'],
+    ['NGP-NATAK-07', 'Ek Sham Natak Ke Naam', 'Vasantrao Deshpande Hall, Nagpur', 'theatre', at(30, 13), 300, 410, 'photo-1579539760267-b2e78d9d735e', 'An evening of three short Marathi and Hindi plays by new writers, followed by a conversation with the directors.'],
   ];
 }
 
@@ -68,11 +81,11 @@ async function ensureSampleEvents(): Promise<number> {
   const [countRows] = await pool.query<RowDataPacket[]>('SELECT COUNT(*) AS total FROM events');
   if (Number(countRows[0]?.total ?? 0) > 0) return 0;
   const rows = sampleEvents();
-  for (const [code, name, venue, category, date, price, seats] of rows) {
+  for (const [code, name, venue, category, date, price, seats, photoId, description] of rows) {
     await pool.query(
-      `INSERT INTO events (event_code, name, venue, category, event_date, ticket_price, total_seats, available_seats)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [code, name, venue, category, date, price, seats, seats],
+      `INSERT INTO events (event_code, name, venue, category, event_date, ticket_price, total_seats, available_seats, image_url, description)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [code, name, venue, category, date, price, seats, seats, photo(photoId), description],
     );
   }
   return rows.length;
