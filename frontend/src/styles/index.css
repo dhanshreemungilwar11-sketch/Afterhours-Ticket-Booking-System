@@ -3,58 +3,58 @@
 /*
   AFTERHOURS design system: "The City Is Your Playground."
 
-  VOICE   energetic and youthful, but edited: one loud moment per section, calm UI around it.
-  IDEA    a festival poster wall at night: oversized type, real photos, colour blocks.
-  COLOUR  ink and cream alternate section by section (never all-dark, never all-white).
-          orange = primary action, lime = highlight / available, pink + violet = categories and accents.
-          Gradients only on hero / CTA surfaces.
-  TYPE    Unbounded (wide, heavy) for display, uppercase only in hero and section headings;
-          Onest for everything else. Highlighted words change colour, never weight or style.
-  LAYOUT  full-bleed colour bands, content up to 1280px, left-aligned text, photo-led cards.
+  IDEA    the city after dark: true black, warm paper-white type, and light used sparingly,
+          like a lit sign on a dark street. Lots of black space; one loud moment per screen.
+  COLOUR  black + paper-white for almost everything. Ember (orange-red) is the one action colour.
+          Category colours (rose, ultraviolet, floodlight lime, ember) appear only as thin frames,
+          dots and small chips, never as big blocks.
+  TYPE    Big Shoulders Display (tall, narrow, city-signage) for headlines, uppercase only in the
+          largest sizes; Onest for everything else.
+  LAYOUT  generous spacing, content up to 1280px, left-aligned text, photo-led cards.
 
-  Contrast notes: orange, lime and pink carry INK text (white on them fails WCAG);
-  violet carries white text.
+  Contrast notes: ember, rose and lime carry BLACK text; ultraviolet carries white text.
+  Muted text (#A39D93) on black is 7.6:1.
 */
 
 @theme {
-  /* Brand palette (from the brief) */
-  --color-ink: #111126;
-  --color-violet: #7357ff;
-  --color-pink: #ff4f8b;
-  --color-orange: #ff713b;
-  --color-lime: #c8f169;
-  --color-cream: #f5f0e8;
+  /* Core */
+  --color-ink: #000000; /* page background */
+  --color-cream: #f2ece2; /* paper white: text on black */
+  --color-orange: #ff5a36; /* ember: primary action */
+  --color-pink: #ff5c8a; /* rose: Music */
+  --color-violet: #8b7bff; /* ultraviolet: Conferences */
+  --color-lime: #d3f25c; /* floodlight: Sports, focus rings */
 
   /* Supporting shades */
-  --color-ink-raised: #1c1c3a; /* cards / panels on ink */
-  --color-ink-line: #2e2c55; /* borders on ink */
-  --color-ink-muted: #a9a6c9; /* secondary text on ink */
-  --color-cream-deep: #eae2d4; /* panels on cream */
-  --color-cream-line: #ddd3c2; /* borders on cream */
-  --color-ink-soft: #4a4766; /* secondary text on cream */
-  --color-orange-hot: #ff8a5c;
-  --color-violet-deep: #5a3ee6;
+  --color-ink-raised: #111111; /* cards / panels on black */
+  --color-ink-line: #262626; /* borders on black */
+  --color-ink-muted: #a39d93; /* secondary text on black */
+  --color-cream-deep: #e6ded0; /* panels on paper */
+  --color-cream-line: #d6ccbb; /* borders on paper */
+  --color-ink-soft: #57524a; /* secondary text on paper */
+  --color-orange-hot: #ff7a5c;
+  --color-violet-deep: #6a57f0;
   --color-danger: #ff5a5f;
   --color-warning: #f2ac3a;
 
   /*
-    Legacy names used by pages that are rebuilt in phases 3–6. They point at the new palette
+    Legacy names used by pages that are rebuilt in later phases. They point at the new palette
     so every page already looks consistent; they are removed once nothing uses them.
   */
-  --color-midnight: #111126;
-  --color-midnight-deep: #0d0d20;
-  --color-dusk: #1c1c3a;
-  --color-dusk-line: #2e2c55;
-  --color-ivory: #f5f0e8;
-  --color-ivory-dim: #eae2d4;
-  --color-flare: #ff713b;
-  --color-flare-hot: #ff8a5c;
-  --color-smoke: #a9a6c9;
-  --color-go: #c8f169;
+  --color-midnight: #000000;
+  --color-midnight-deep: #000000;
+  --color-dusk: #111111;
+  --color-dusk-line: #262626;
+  --color-ivory: #f2ece2;
+  --color-ivory-dim: #e6ded0;
+  --color-flare: #ff5a36;
+  --color-flare-hot: #ff7a5c;
+  --color-smoke: #a39d93;
+  --color-go: #d3f25c;
   --color-amber: #f2ac3a;
   --color-stop: #ff5a5f;
 
-  --font-display: 'Unbounded Variable', 'Arial Black', sans-serif;
+  --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
   --font-sans: 'Onest Variable', system-ui, sans-serif;
 
   --radius-card: 22px;
@@ -82,8 +82,7 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    line-height: 0.95;
     text-wrap: balance;
   }
 
@@ -105,24 +104,23 @@
     font-family: var(--font-display);
     font-weight: 900;
     text-transform: uppercase;
-    font-size: clamp(1.7rem, 7.8vw, 7.4rem);
-    line-height: 0.92;
-    letter-spacing: -0.035em;
+    font-size: clamp(3rem, 11vw, 10rem);
+    line-height: 0.84;
+    letter-spacing: -0.01em;
   }
   .display-lg {
     font-family: var(--font-display);
     font-weight: 800;
     text-transform: uppercase;
-    font-size: clamp(1.75rem, 5.2vw, 4.4rem);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
+    font-size: clamp(2.6rem, 7vw, 6rem);
+    line-height: 0.88;
+    letter-spacing: -0.005em;
   }
   .display-md {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(1.6rem, 3.2vw, 2.6rem);
-    line-height: 1;
-    letter-spacing: -0.025em;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    line-height: 0.95;
   }
 
   /* Legacy ticket shape, still used by booking components until phase 4. */
@@ -252,7 +250,6 @@
 /* Soft brand glow behind the vortex (also shown while the 3D scene loads, and behind the carousel). */
 .vortex-glow {
   background:
-    radial-gradient(ellipse 45% 40% at 50% 48%, rgb(115 87 255 / 0.32), transparent 70%),
-    radial-gradient(ellipse 35% 30% at 64% 62%, rgb(255 79 139 / 0.18), transparent 70%),
-    radial-gradient(ellipse 30% 25% at 38% 36%, rgb(255 113 59 / 0.12), transparent 70%);
+    radial-gradient(circle at 54% 50%, rgb(255 236 214 / 0.16), transparent 22%),
+    radial-gradient(ellipse 40% 45% at 54% 50%, rgb(255 90 54 / 0.12), transparent 70%);
 }

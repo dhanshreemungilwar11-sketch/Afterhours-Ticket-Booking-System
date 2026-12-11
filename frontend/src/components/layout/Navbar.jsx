@@ -71,7 +71,7 @@ export default function Navbar() {
                 {active && (
                   <motion.span
                     layoutId="nav-underline"
-                    className="absolute inset-x-3.5 -bottom-0.5 h-[3px] rounded-full bg-lime"
+                    className="absolute inset-x-3.5 -bottom-0.5 h-[3px] rounded-full bg-orange"
                     transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                   />
                 )}

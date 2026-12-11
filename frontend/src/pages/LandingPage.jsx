@@ -27,7 +27,7 @@ function EventsPreview() {
 
   return (
     <>
-      <section className="mx-auto max-w-7xl px-5 pt-24" aria-labelledby="upcoming-heading">
+      <section className="mx-auto max-w-7xl px-5 pt-32" aria-labelledby="upcoming-heading">
         <div className="mb-8 flex items-end justify-between gap-4">
           <h2 id="upcoming-heading" className="display-lg">
             Coming up next
@@ -48,7 +48,7 @@ function EventsPreview() {
       </section>
 
       {sellingFast.length > 0 && (
-        <section className="mx-auto max-w-7xl px-5 pt-24" aria-labelledby="fast-heading">
+        <section className="mx-auto max-w-7xl px-5 pt-32" aria-labelledby="fast-heading">
           <h2 id="fast-heading" className="display-lg">
             Selling fast
           </h2>
@@ -64,7 +64,7 @@ function EventsPreview() {
 
 function GuestPreview() {
   return (
-    <section className="mx-auto max-w-7xl px-5 pt-24">
+    <section className="mx-auto max-w-7xl px-5 pt-32">
       <div className="grid items-center gap-8 rounded-[20px] border border-dusk-line bg-dusk/60 p-8 sm:p-12 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <h2 className="display-lg">See what’s on this week</h2>
@@ -96,11 +96,11 @@ export default function LandingPage() {
     <>
       <VortexHero />
 
-      <div className="border-y border-ink/10 bg-lime py-4 text-ink">
-        <Marquee items={['Discover', 'Experience', 'Connect', 'Repeat']} className="font-display text-2xl font-extrabold uppercase sm:text-3xl" />
+      <div className="border-y border-ink-line py-6 text-cream [&_svg]:text-orange">
+        <Marquee items={['Discover', 'Experience', 'Connect', 'Repeat']} className="font-display text-4xl font-extrabold uppercase sm:text-6xl" />
       </div>
 
-      <section className="mx-auto max-w-7xl px-5 pt-20" aria-labelledby="search-heading">
+      <section className="mx-auto max-w-7xl px-5 pt-32" aria-labelledby="search-heading">
         <h2 id="search-heading" className="display-md">
           Know what you’re looking for?
         </h2>
@@ -111,7 +111,7 @@ export default function LandingPage() {
 
       {isAuthenticated ? <EventsPreview /> : <GuestPreview />}
 
-      <section id="about" className="mx-auto max-w-7xl px-5 pt-24" aria-labelledby="how-heading">
+      <section id="about" className="mx-auto max-w-7xl px-5 pt-32" aria-labelledby="how-heading">
         <h2 id="how-heading" className="display-lg">
           How booking works
         </h2>
@@ -129,15 +129,15 @@ export default function LandingPage() {
         </ol>
       </section>
 
-      <section id="organisers" className="mx-auto max-w-7xl px-5 pb-8 pt-24" aria-labelledby="organisers-heading">
-        <div className="rounded-[22px] bg-violet p-8 text-white sm:p-12">
+      <section id="organisers" className="mx-auto max-w-7xl px-5 pb-8 pt-32" aria-labelledby="organisers-heading">
+        <div className="rounded-[22px] border border-ink-line p-8 sm:p-14">
           <h2 id="organisers-heading" className="display-md">Host an event with AFTERHOURS</h2>
-          <p className="mt-3 max-w-xl text-white/85">
+          <p className="mt-4 max-w-xl text-ink-muted">
             Events are listed by our team. Send the name, date, venue, ticket price and number of seats and we’ll set it up.
           </p>
           <p className="mt-6 font-semibold">
             Email{' '}
-            <a className="underline decoration-lime decoration-2 underline-offset-4" href={`mailto:${SITE.organisersEmail}`}>
+            <a className="text-orange underline decoration-2 underline-offset-4" href={`mailto:${SITE.organisersEmail}`}>
               {SITE.organisersEmail}
             </a>
           </p>

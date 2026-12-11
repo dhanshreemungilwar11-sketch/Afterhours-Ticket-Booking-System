@@ -1,13 +1,13 @@
 /** Brand colours as hex, for canvas drawing and Three.js (CSS variables don't reach WebGL). */
 export const HEX = {
-  ink: '#111126',
-  inkRaised: '#1B1B38',
-  cream: '#F5F0E8',
-  violet: '#7357FF',
-  pink: '#FF4F8B',
-  orange: '#FF713B',
-  lime: '#C8F169',
+  ink: '#000000',
+  inkRaised: '#111111',
+  cream: '#F2ECE2',
+  violet: '#8B7BFF',
+  pink: '#FF5C8A',
+  orange: '#FF5A36',
+  lime: '#D3F25C',
 };
 
-/** Text colour that reads on each accent (white fails contrast on lime, pink and orange). */
+/** Text colour that reads on each accent (white fails contrast on lime, rose and ember). */
 export const ON_ACCENT = { violet: '#FFFFFF', pink: HEX.ink, orange: HEX.ink, lime: HEX.ink };
