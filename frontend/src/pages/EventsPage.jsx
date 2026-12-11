@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import { useEvents } from '../hooks/useEvents';
 import SearchBar from '../components/events/SearchBar';
@@ -7,6 +7,7 @@ import CategoryTabs from '../components/events/CategoryTabs';
 import FilterPanel, { validateFilters } from '../components/events/FilterPanel';
 import EventGrid from '../components/events/EventGrid';
 import Button from '../components/ui/Button';
+import BookingModal from '../components/booking/BookingModal';
 
 const FILTER_KEYS = ['q', 'venue', 'category', 'from', 'to', 'minPrice', 'maxPrice'];
 const ADVANCED_KEYS = ['venue', 'from', 'to', 'minPrice', 'maxPrice'];
@@ -31,12 +32,12 @@ function withoutInvalid(filters, errors) {
  */
 export default function EventsPage() {
   const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
 
   const filters = useMemo(() => Object.fromEntries(FILTER_KEYS.map((key) => [key, params.get(key) ?? ''])), [params]);
   const errors = validateFilters(filters);
   const activeAdvanced = ADVANCED_KEYS.filter((key) => filters[key]).length;
   const [showFilters, setShowFilters] = useState(activeAdvanced > 0);
+  const [bookingEvent, setBookingEvent] = useState(null);
 
   const { events, loading, error, reload, searching } = useEvents(withoutInvalid(filters, errors));
 
@@ -99,7 +100,7 @@ export default function EventsPage() {
         loading={loading}
         error={error}
         onRetry={reload}
-        onBook={(event) => navigate(`/events/${event.id}`)}
+        onBook={setBookingEvent}
         emptyTitle={searching ? 'No events match your filters' : 'No upcoming events yet'}
         emptyMessage={searching ? 'Try a different name, a wider date range or a higher max price.' : 'New events are added often. Check back soon.'}
         emptyAction={
@@ -110,6 +111,9 @@ export default function EventsPage() {
           ) : null
         }
       />
+
+      {/* After a booking (or a stale-seat error) reload so seat counts match the server. */}
+      <BookingModal event={bookingEvent} onClose={() => setBookingEvent(null)} onBooked={reload} onStale={reload} />
     </section>
   );
 }

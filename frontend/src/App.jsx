@@ -8,6 +8,7 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import EventsPage from './pages/EventsPage';
+import EventDetailsPage from './pages/EventDetailsPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 // Hash routing is only used for the single-file preview build, where the page
@@ -27,6 +28,7 @@ export function AppRoutes() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="events" element={<EventsPage />} />
+          <Route path="events/:id" element={<EventDetailsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

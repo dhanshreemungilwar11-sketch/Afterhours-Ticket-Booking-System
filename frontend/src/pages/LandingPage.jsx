@@ -10,6 +10,7 @@ import EventGrid from '../components/events/EventGrid';
 import EventArt from '../components/events/EventArt';
 import HeroTicket from '../components/landing/HeroTicket';
 import Button from '../components/ui/Button';
+import BookingModal from '../components/booking/BookingModal';
 
 const STEPS = [
   { icon: Search, title: 'Find your night', text: 'Search by name, venue, date or price, or browse a category.' },
@@ -19,11 +20,10 @@ const STEPS = [
 
 /** Upcoming and selling-fast events. The events API needs a login, so guests see a prompt instead. */
 function EventsPreview() {
-  const navigate = useNavigate();
+  const [bookingEvent, setBookingEvent] = useState(null);
   const { events, loading, error, reload } = useEvents({});
   const upcoming = events.slice(0, 3);
   const sellingFast = events.filter((e) => getAvailability(e).status === 'few').slice(0, 3);
-  const goToEvent = (event) => navigate(`/events/${event.id}`);
 
   return (
     <>
@@ -41,7 +41,7 @@ function EventsPreview() {
           loading={loading}
           error={error}
           onRetry={reload}
-          onBook={goToEvent}
+          onBook={setBookingEvent}
           emptyTitle="No upcoming events yet"
           emptyMessage="New events are added often. Check back soon."
         />
@@ -53,9 +53,11 @@ function EventsPreview() {
             Selling fast
           </h2>
           <p className="mb-8 mt-2 text-smoke">Fewer than 20 seats left. Book soon if you want to go.</p>
-          <EventGrid events={sellingFast} loading={false} error={null} onBook={goToEvent} />
+          <EventGrid events={sellingFast} loading={false} error={null} onBook={setBookingEvent} />
         </section>
       )}
+
+      <BookingModal event={bookingEvent} onClose={() => setBookingEvent(null)} onBooked={reload} onStale={reload} />
     </>
   );
 }
