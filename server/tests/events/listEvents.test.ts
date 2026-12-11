@@ -42,6 +42,8 @@ describe('GET /api/events', () => {
       ticketPrice: 799.5,
       totalSeats: 150,
       seatsAvailable: 120,
+      imageUrl: null,
+      description: null,
     });
   });
 
