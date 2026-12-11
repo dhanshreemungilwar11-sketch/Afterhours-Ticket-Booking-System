@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
+import DemoNotice from '../components/layout/DemoNotice';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 
@@ -47,6 +48,7 @@ export default function MainLayout() {
         <Outlet />
       </motion.main>
       <Footer />
+      <DemoNotice />
     </div>
   );
 }
