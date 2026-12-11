@@ -6,7 +6,7 @@
     d = 0      the current card, nearest the camera
     d > 0      cards ahead: each turns further round the centre, goes deeper and
                moves closer to the middle, so the spiral converges on the light
-    -1 < d < 0 the card just passed, flying out past the camera and fading
+    -1 < d < 0 the card just passed, flying out past the camera and fading quickly
 */
 
 export const SPIRAL = {
@@ -29,7 +29,7 @@ export function cardPlacement(index, progress, spiral = SPIRAL) {
 
   let opacity = 1;
   if (d <= -1 || d >= spiral.visibleAhead) opacity = 0;
-  else if (d < 0) opacity = 1 + d;
+  else if (d < 0) opacity = Math.max(0, 1 + d * 1.6); // passed cards fade quickly
   else if (d > spiral.visibleAhead - 1) opacity = spiral.visibleAhead - d;
 
   return {
@@ -51,4 +51,15 @@ export function activeIndexFor(progress, total) {
 /** Scroll position (0 to 1 through the section) at which a card is in front. */
 export function progressForIndex(index, total) {
   return total <= 1 ? 0 : index / (total - 1);
+}
+
+/**
+ * Eases travel so it lingers on each card and moves quickly between them:
+ * stopping the scroll between two cards lands near one, not on two half-faded
+ * cards. Lands exactly on whole numbers and never runs backwards.
+ */
+export function restOnCards(progress, strength = 0.85) {
+  const whole = Math.floor(progress);
+  const f = progress - whole;
+  return whole + f - (Math.sin(2 * Math.PI * f) / (2 * Math.PI)) * strength;
 }

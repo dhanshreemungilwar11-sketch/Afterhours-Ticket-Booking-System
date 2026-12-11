@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { AuthProvider } from '../../../context/AuthContext';
+import { ToastProvider } from '../../../context/ToastContext';
 import VortexHero from '../VortexHero';
 import { supportsWebGL } from '../scene/supportsWebGL';
 
@@ -13,7 +15,11 @@ function renderHero() {
   const user = userEvent.setup();
   render(
     <MemoryRouter>
-      <VortexHero />
+      <ToastProvider>
+        <AuthProvider>
+          <VortexHero />
+        </AuthProvider>
+      </ToastProvider>
     </MemoryRouter>,
   );
   return { user };
