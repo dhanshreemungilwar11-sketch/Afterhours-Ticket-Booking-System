@@ -8,6 +8,7 @@
 */
 import path from 'path';
 import dotenv from 'dotenv';
+import { assertDatabaseSeparation } from './databaseSeparation';
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const envFile = NODE_ENV === 'test' ? '.env.test' : '.env';
@@ -70,10 +71,8 @@ const config: Config = {
   },
 };
 
-// Safety net: tests empty tables before every test, so they must never point at a real database.
-if (config.isTest && !config.db.name.endsWith('_test')) {
-  throw new Error(`Refusing to run tests against "${config.db.name}". The test database name must end in "_test".`);
-}
+// Tests empty every table, so development and test must never share a database.
+assertDatabaseSeparation({ env: config.env, dbName: config.db.name });
 
 if (config.isProduction && config.jwt.secret.length < 32) {
   throw new Error('JWT_SECRET must be at least 32 characters in production.');
