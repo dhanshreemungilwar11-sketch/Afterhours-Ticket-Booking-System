@@ -146,7 +146,7 @@ Full DDL: [server/database/schema.sql](server/database/schema.sql).
 mysql -u root -p < server/database/setup.sql
 ```
 
-This creates `afterhours`, `afterhours_test` and a user `afterhours_app` limited to those two databases.
+This creates `afterhours`, `afterhours_test` and a user `afterhours_user` limited to those two databases.
 
 ### Backend
 

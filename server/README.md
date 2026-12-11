@@ -14,7 +14,7 @@ You need MySQL 8.0 or newer running locally.
    ```
 
    This creates two databases, `afterhours` (development) and `afterhours_test` (tests only), plus a user
-   `afterhours_app` that can only touch those two databases.
+   `afterhours_user` that can only touch those two databases.
 
 ## Configure and run
 
