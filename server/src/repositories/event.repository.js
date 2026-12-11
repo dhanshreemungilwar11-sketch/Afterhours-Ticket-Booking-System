@@ -129,4 +129,40 @@ async function addSeats(id, seats, { connection = pool } = {}) {
   ]);
 }
 
-module.exports = { toEvent, list, search, findById, isCodeTaken, insert, updateDetails, softDelete, addSeats };
+/**
+ * Takes seats for a booking. Must run in the booking transaction, after the
+ * row was locked and the seat count checked. (available_seats is UNSIGNED,
+ * so even a bug here could not push it below zero.)
+ */
+async function decrementSeats(id, seats, { connection }) {
+  await connection.query('UPDATE events SET available_seats = available_seats - ? WHERE id = ?', [seats, id]);
+}
+
+/** Gives seats back after a cancellation. */
+async function incrementSeats(id, seats, { connection }) {
+  await connection.query('UPDATE events SET available_seats = available_seats + ? WHERE id = ?', [seats, id]);
+}
+
+/**
+ * Locks an event row for a cancellation, including soft-deleted events
+ * (a booking's event must still be lockable). Returns { id, startsAt } or null.
+ */
+async function lockForCancellation(id, { connection }) {
+  const [rows] = await connection.query('SELECT id, event_date FROM events WHERE id = ? FOR UPDATE', [id]);
+  return rows[0] ? { id: rows[0].id, startsAt: rows[0].event_date } : null;
+}
+
+module.exports = {
+  toEvent,
+  list,
+  search,
+  findById,
+  isCodeTaken,
+  insert,
+  updateDetails,
+  softDelete,
+  addSeats,
+  decrementSeats,
+  incrementSeats,
+  lockForCancellation,
+};
