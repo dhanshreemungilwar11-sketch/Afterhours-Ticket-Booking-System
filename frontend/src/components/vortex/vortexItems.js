@@ -1,0 +1,57 @@
+import { CATEGORY_PHOTOS, unsplash } from '../../assets/photos';
+import { CATEGORIES, categoryMeta } from '../../utils/categories';
+
+/*
+  The landing-page vortex shows the four categories, three photos each.
+  Categories never change, so the vortex needs no upkeep and works for guests
+  (the events API needs a login). Each card links to Discover filtered to its
+  category; guests are asked to log in first and land there afterwards.
+*/
+
+const COPY = {
+  concert: {
+    lines: ['Big stage nights', 'Crowds that sing along', 'Jazz after dark'],
+    description: 'Concerts, gigs and live sets across the city. Pick a night, choose your seats and keep every ticket in My bookings.',
+  },
+  conference: {
+    lines: ['Talks worth the trip', 'Ideas on the mic', 'Learn from the stage'],
+    description: 'Talks, meetups and summits where you learn something new and meet the people building it.',
+  },
+  sports: {
+    lines: ['Floodlit finals', 'Match day', 'Race day'],
+    description: 'Finals, league nights and races, with seats close to the action.',
+  },
+  theatre: {
+    lines: ['Curtain up', 'Live on stage', 'Sets, lights, drama'],
+    description: 'Plays, dance and stage shows, from the classics to new local writing.',
+  },
+};
+
+/** Wide screens get 12 cards; tablets and phones 8, to save memory and keep it smooth. */
+export function cardCountForWidth(width) {
+  return width >= 1024 ? 12 : 8;
+}
+
+/** `count` cards, alternating categories so neighbouring cards never share a colour. */
+export function buildVortexItems(count = 12, photoWidth = 900) {
+  const perCategory = Math.ceil(count / CATEGORIES.length);
+  const items = [];
+  for (let round = 0; round < perCategory; round += 1) {
+    for (const { value } of CATEGORIES) {
+      const photo = CATEGORY_PHOTOS[value][round % CATEGORY_PHOTOS[value].length];
+      const meta = categoryMeta(value);
+      items.push({
+        key: `${value}-${round}`,
+        category: value,
+        label: meta.plural,
+        accent: meta.accent,
+        line: COPY[value].lines[round % COPY[value].lines.length],
+        description: COPY[value].description,
+        photo: unsplash(photo.id, photoWidth),
+        alt: photo.alt,
+        href: `/events?category=${value}`,
+      });
+    }
+  }
+  return items.slice(0, count);
+}
