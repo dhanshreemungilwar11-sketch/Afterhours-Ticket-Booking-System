@@ -22,6 +22,24 @@ async function fillEventForm(user, overrides = {}) {
 }
 
 describe('Admin event management', () => {
+  it('has no seats field when editing, and points to Add seats instead', async () => {
+    await signIn('admin');
+    renderApp('/admin/events/ev_1/edit');
+    expect(await screen.findByLabelText('Event name')).toHaveValue('Midnight Jazz on the Lake');
+    expect(screen.queryByLabelText('Seats available')).not.toBeInTheDocument();
+    expect(screen.getByText(/use Add seats/i)).toBeInTheDocument();
+  });
+
+  it('saves an edit without sending seats', async () => {
+    await signIn('admin');
+    const { user } = renderApp('/admin/events/ev_1/edit');
+    const name = await screen.findByLabelText('Event name');
+    await user.clear(name);
+    await user.type(name, 'Midnight Jazz, Encore');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByRole('link', { name: 'Midnight Jazz, Encore' })).toBeInTheDocument();
+  });
+
   it('shows a duplicate event code error on the code field (case-insensitive)', async () => {
     await signIn('admin');
     const { user } = renderApp('/admin/events/new');

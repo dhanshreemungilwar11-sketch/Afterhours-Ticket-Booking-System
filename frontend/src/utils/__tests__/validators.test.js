@@ -79,8 +79,8 @@ describe('validateEventForm', () => {
     expect(validateEventForm({ ...valid, seatsAvailable: '2.5' }, { now: NOW }).seatsAvailable).toBeTruthy();
   });
 
-  it('allows 0 seats when editing an existing (sold-out) event', () => {
-    expect(validateEventForm({ ...valid, seatsAvailable: '0' }, { now: NOW, isEdit: true })).toEqual({});
+  it('ignores seats when editing (seats only change through Add seats)', () => {
+    expect(validateEventForm({ ...valid, seatsAvailable: '' }, { now: NOW, isEdit: true })).toEqual({});
   });
 
   it('rejects a date and time in the past', () => {

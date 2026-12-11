@@ -11,7 +11,7 @@ describe('Protected routes', () => {
 
   it('treats an expired token as logged out', async () => {
     const expired = `x.${btoa(JSON.stringify({ sub: 'u_asha', exp: 1 }))}.y`;
-    saveSession({ token: expired, user: { id: 'u_asha', name: 'Asha Rao', role: 'USER' } });
+    saveSession({ token: expired, user: { id: 'u_asha', name: 'Asha Rao', role: 'customer' } });
     renderApp('/bookings');
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });

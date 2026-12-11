@@ -3,7 +3,8 @@ import { getErrorCode, getErrorMessage } from '../services/apiError';
 
 describe('getErrorMessage', () => {
   it('uses the message from the API error body', () => {
-    const error = { response: { status: 409, data: { error: { code: 'EVENT_CODE_TAKEN', message: 'Code taken.' } } } };
+    // The API's error envelope: { success: false, code, message }
+    const error = { response: { status: 409, data: { success: false, code: 'EVENT_CODE_TAKEN', message: 'Code taken.' } } };
     expect(getErrorMessage(error)).toBe('Code taken.');
     expect(getErrorCode(error)).toBe('EVENT_CODE_TAKEN');
   });

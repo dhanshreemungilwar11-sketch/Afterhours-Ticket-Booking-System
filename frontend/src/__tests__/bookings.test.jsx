@@ -51,7 +51,7 @@ describe('My bookings', () => {
     const { user } = renderApp('/bookings');
     await screen.findByText('Midnight Jazz on the Lake');
     changeServerData((db) => {
-      db.bookings.find((b) => b.id === 'bk_1').status = 'CANCELLED';
+      db.bookings.find((b) => b.id === 'bk_1').status = 'cancelled';
     });
     await user.click(within(card('AH-7F3K2Q')).getByRole('button', { name: /Cancel booking/ }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel booking' }));

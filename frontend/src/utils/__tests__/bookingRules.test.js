@@ -92,14 +92,14 @@ describe('validateTicketCount', () => {
 });
 
 describe('canCancel', () => {
-  const booking = (overrides = {}) => ({ id: 'bk_1', status: 'CONFIRMED', event: event(), ...overrides });
+  const booking = (overrides = {}) => ({ id: 'bk_1', status: 'confirmed', event: event(), ...overrides });
 
   it('allows a confirmed booking for an upcoming event', () => {
     expect(canCancel(booking(), NOW)).toEqual({ allowed: true, reason: null });
   });
 
   it('blocks a booking that is already cancelled', () => {
-    const result = canCancel(booking({ status: 'CANCELLED' }), NOW);
+    const result = canCancel(booking({ status: 'cancelled' }), NOW);
     expect(result.allowed).toBe(false);
     expect(result.reason).toMatch(/already cancelled/i);
   });
