@@ -3,6 +3,7 @@ const eventRepository = require('../repositories/event.repository');
 const bookingRepository = require('../repositories/booking.repository');
 const ApiError = require('../utils/ApiError');
 const { toBoundary } = require('../validators/event.validator');
+const { hasStarted } = require('../utils/time');
 
 const DEFAULT_LIMIT = 50;
 
@@ -41,7 +42,6 @@ async function getEvent(id) {
 const codeTaken = (code) =>
   ApiError.conflict('EVENT_CODE_TAKEN', `An event with the code ${code} already exists. Choose a different code.`);
 const notFound = () => ApiError.notFound('This event doesn’t exist or was removed.');
-const hasStarted = (event) => new Date(event.dateTime) <= new Date();
 
 async function createEvent(details) {
   if (await eventRepository.isCodeTaken(details.eventCode)) throw codeTaken(details.eventCode);
@@ -67,7 +67,7 @@ async function updateEvent(id, details) {
     return await withTransaction(async (connection) => {
       const event = await eventRepository.findById(id, { connection, forUpdate: true });
       if (!event) throw notFound();
-      if (hasStarted(event)) throw ApiError.conflict('EVENT_STARTED', 'This event has already started, so it can’t be edited.');
+      if (hasStarted(event.dateTime)) throw ApiError.conflict('EVENT_STARTED', 'This event has already started, so it can’t be edited.');
       if (await eventRepository.isCodeTaken(details.eventCode, { exceptId: id, connection })) throw codeTaken(details.eventCode);
       await eventRepository.updateDetails(id, details, { connection });
       return eventRepository.findById(id, { connection });
@@ -103,7 +103,7 @@ async function addSeats(id, seats) {
   return withTransaction(async (connection) => {
     const event = await eventRepository.findById(id, { connection, forUpdate: true });
     if (!event) throw notFound();
-    if (hasStarted(event)) throw ApiError.conflict('EVENT_STARTED', 'This event has already started, so seats can’t be added.');
+    if (hasStarted(event.dateTime)) throw ApiError.conflict('EVENT_STARTED', 'This event has already started, so seats can’t be added.');
     await eventRepository.addSeats(id, seats, { connection });
     return eventRepository.findById(id, { connection });
   });

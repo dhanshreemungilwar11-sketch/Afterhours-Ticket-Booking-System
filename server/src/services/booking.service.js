@@ -16,6 +16,7 @@ const bookingRepository = require('../repositories/booking.repository');
 const ApiError = require('../utils/ApiError');
 const { calculateTotal } = require('../utils/pricing');
 const { generateBookingRef } = require('../utils/bookingRef');
+const { hasStarted } = require('../utils/time');
 
 const MAX_REF_ATTEMPTS = 5;
 
@@ -44,7 +45,7 @@ async function bookTickets({ userId, eventId, tickets }) {
     if (!event) throw ApiError.notFound('This event doesn’t exist or was removed.');
 
     // 2. Check the rules against the locked, current row.
-    if (new Date(event.dateTime) <= new Date()) {
+    if (hasStarted(event.dateTime)) {
       throw ApiError.conflict('EVENT_STARTED', 'This event has already started, so it can’t be booked.');
     }
     if (tickets > event.seatsAvailable) throw seatsUnavailable(event.seatsAvailable);
@@ -78,7 +79,7 @@ async function cancelBooking({ userId, bookingId }) {
     if (!booking || !event) throw ApiError.notFound('This booking doesn’t exist.');
     if (booking.userId !== userId) throw ApiError.forbidden('You can only cancel your own bookings.');
     if (booking.status === 'cancelled') throw ApiError.conflict('ALREADY_CANCELLED', 'This booking is already cancelled.');
-    if (event.startsAt <= new Date()) {
+    if (hasStarted(event.startsAt)) {
       throw ApiError.conflict('EVENT_STARTED', 'The event has started, so this booking can no longer be cancelled.');
     }
 
