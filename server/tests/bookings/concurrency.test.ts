@@ -6,7 +6,7 @@ import type { ApiItem } from '../helpers/types';
 */
 import request from 'supertest';
 import app from '../../src/app';
-import eventRepository from '../../src/repositories/event.repository';
+import * as eventRepository from '../../src/repositories/event.repository';
 import { createUser, tokenFor, createEvent, getEventRow, countRows, firstRow } from '../helpers/factories';
 
 const book = (token: string, eventId: number, tickets: number) =>
