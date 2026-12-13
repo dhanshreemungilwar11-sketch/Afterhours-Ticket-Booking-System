@@ -357,12 +357,32 @@ These came up during the AI-assisted work and were fixed before committing:
 
 ### What I reviewed, changed and tested myself
 
-> ✍️ **Write this part yourself before submitting.** Only include what you actually did. For example: which
-> files you read line by line, what you changed by hand (and which commits those are), which flows you tested
-> on your own machine, anything you disagreed with or rewrote, and what you learned (transactions, row locks,
-> JWT, TDD). Reviewers will compare this section with the chat history in `prompts/`.
+I worked on this project step by step because there were quite a few things to understand, especially when connecting the frontend, backend and database.
+
+I started by going through the assessment requirements and understanding what the application was supposed to do from both the customer's and the admin's point of view. I paid particular attention to the complete flow: registering, logging in, discovering events, booking tickets, viewing bookings and cancelling them. I also worked through the admin side, including creating events, updating details and managing available seats.
+
+On the technical side, I spent time understanding how the frontend communicates with the backend and how the backend processes a request before saving anything to MySQL. I focused on the API routes, controllers, services, database queries and migrations rather than looking at the application as just a collection of screens.
+
+One area I found particularly important was the booking logic. Initially, I mainly thought about checking whether enough seats were available and then creating a booking. While working through the implementation, I understood why that is not enough when multiple people try to book tickets at the same time. I learned how database transactions and `SELECT ... FOR UPDATE` help prevent two customers from booking the same remaining seats. I also understood why booking and cancellation operations need to either complete fully or roll back without leaving the database in an inconsistent state.
+
+I also paid attention to keeping the frontend and backend consistent. I worked through decisions such as using a common API response structure, keeping role and booking status values consistent, and handling seat changes separately through the Add Seats functionality rather than allowing them to be changed casually while editing an event.
+
+For the practical setup, I ran the database migrations and seed command from my local environment. I confirmed that the admin account was created and that 15 sample events were added. I also ran the frontend production build, checked the generated build, and opened the application through the local preview to make sure the pages were displaying correctly. I then worked on deploying the frontend through Netlify and the backend through Render.
+
+I did not understand every part of the implementation immediately. There were times when I had to go back to the code, check the terminal output, understand an error and try again. That process was useful because it made me look beyond whether something simply appeared to work on the screen.
 
 ### Reflection
 
-> ✍️ **Also write this yourself:** how AI changed the way you worked, where it saved time, where you had to slow
-> down to understand or verify its output, and what you'd do differently.
+AI was a big part of my development process for this project, and I would be honest about that. I used it as a development assistant to help me understand the assessment, plan the application, work through implementation, debug errors and improve the overall structure.
+
+It definitely saved time, especially when I was dealing with unfamiliar backend concepts or trying to connect different parts of the application. Instead of getting stuck on one error for a long time, I could get an explanation, try a solution and move forward.
+
+However, I also realised that getting code generated does not automatically mean that I understand it or that it is correct. There were situations where I had to slow down, check the actual files, compare the frontend and backend behaviour, read build logs and understand why a particular change was needed. I learned that blindly accepting a suggested solution can create more problems later, especially when working with environment variables, database connections and deployment settings.
+
+The most valuable part of this project for me was understanding concepts that I had previously only heard about, such as JWT authentication, database migrations, transactions, row locking and the importance of testing edge cases. I also got a better understanding of why validation should happen on the backend and why the database should protect important business rules as well.
+
+I think the biggest change in the way I worked was that I started asking not just *"How do I make this feature work?"* but also *"Why is it implemented this way, and what could go wrong?"*
+
+If I were starting this project again, I would break the work into smaller milestones from the beginning, maintain clearer Git commits as I go, and make sure I understand and verify each feature before moving to the next one.
+
+Overall, this project taught me that AI can make development faster, but understanding the code, making decisions and taking responsibility for the final result still matter most. I see it as a tool that helped me learn and build, not a replacement for learning the engineering behind the application.
