@@ -335,8 +335,13 @@ export class VortexScene {
     this.glowMap.dispose();
     this.glareMap.dispose();
     this.raysMap.dispose();
+    // React can build a new scene on this same <canvas> (StrictMode in dev, or the card count
+    // changing at the 1024px breakpoint). Don't kill the WebGL context (a lost one can't be
+    // reused), and reset the texture upload flags so the next renderer starts clean.
+    const gl = this.renderer.getContext();
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     this.renderer.dispose();
-    this.renderer.forceContextLoss();
   }
 
   /* ---------- input ---------- */

@@ -2,6 +2,11 @@
 
 **Discover. Reserve. Experience.**
 
+**Live demo:** https://verdant-daifuku-cdc6e8.netlify.app (frontend on Netlify, connected to the API below)
+
+**API:** https://afterhours-backend-gwh3.onrender.com/api/health (Render, free plan: the first request after a quiet
+period can take about a minute while the server wakes up)
+
 A full-stack event ticket booking system built for the Incubyte TDD kata. Customers discover events, book
 tickets and cancel them before the event starts. Administrators create, edit and remove events and add seats.
 
@@ -266,10 +271,11 @@ Full results, per-file breakdown and the end-to-end check: **[docs/TEST_REPORT.m
 
 ## 11. Deployment
 
-> **Status:** the frontend is published as a **demo** (Netlify, built with `VITE_API_MODE=mock`): it runs on sample
-> data kept in the browser and says so on every page. The backend has **not** been deployed; it runs locally
-> against MySQL, where all the tests and the end-to-end check were run. A deployed backend needs a cloud-hosted
-> MySQL database, because a hosting provider can't reach the MySQL on a laptop.
+> **Status:** deployed and connected. The frontend is on Netlify
+> (https://verdant-daifuku-cdc6e8.netlify.app), built with `VITE_API_MODE=live` and `VITE_API_BASE_URL` pointing at
+> the backend on Render (https://afterhours-backend-gwh3.onrender.com), which uses a cloud-hosted MySQL database.
+> The backend's `CLIENT_URL` allows the Netlify address. On Render's free plan the first request after a quiet
+> period takes about a minute while the server wakes up.
 
 **Demo frontend only (no backend):** `cd frontend && npm run build`, then upload the `dist` folder (Netlify Drop or
 Vercel). `_redirects` / `vercel.json` make links like `/events/3` work on refresh.
